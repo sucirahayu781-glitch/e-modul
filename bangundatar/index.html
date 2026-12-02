@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Penjaga Ekosistem - E-Modul Interaktif GBL Kelas V SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ramah anak untuk judul) & Plus Jakarta Sans (jelas dibaca untuk materi) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara interaktif tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 50%, #fefce8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi tombol bergaya game */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-game:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+        /* Animasi kartu flip / interaktif */
+        .concept-card {
+            transition: all 0.3s ease;
+        }
+        .concept-card:hover {
+            transform: translateY(-4px);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* Pengaturan khusus cetak sertifikat */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-area, #certificate-area * {
+                visibility: visible;
+            }
+            #certificate-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+                border: 6px solid #059669 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 selection:bg-emerald-200">
+
+    <!-- KOTAK NOTIFIKASI / FEEDBACK MODAL (Pengganti alert) -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-400 animate-pop text-center">
+            <div id="modal-icon" class="text-6xl mb-3">🌟</div>
+            <h3 id="modal-title" class="text-2xl font-bold text-slate-800 mb-2">Hebat Sekali!</h3>
+            <p id="modal-message" class="text-slate-600 text-base sm:text-lg leading-relaxed mb-4"></p>
+            <div id="modal-scaffolding" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-5 text-left">
+                <p class="font-bold text-amber-800 text-sm flex items-center gap-2 mb-1">
+                    <span>💡</span> Petunjuk Berpikir Kritis (Scaffolding):
+                </p>
+                <p id="modal-scaffolding-text" class="text-amber-900 text-sm leading-relaxed"></p>
+            </div>
+            <button id="modal-close-btn" onclick="closeModal()" class="btn-game w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg tracking-wide">
+                Lanjutkan Petualangan!
+            </button>
+        </div>
+    </div>
+
+    <!-- HEADER / DASHBOARD GAMIFIKASI (Muncul setelah mulai) -->
+    <header id="game-hud" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-emerald-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Profil Siswa -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white text-2xl shadow-md">
+                        🧭
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Penjaga Ekosistem</p>
+                        <h2 id="hud-student-name" class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Siswa Kelas V</h2>
+                    </div>
+                </div>
+
+                <!-- Indikator Skor, Nyawa, & Suara -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Nyawa / Hati -->
+                    <div class="bg-rose-50 border-2 border-rose-200 px-3 py-1.5 rounded-2xl flex items-center gap-1" title="Kesempatan Analisis">
+                        <span id="hud-hearts" class="text-base sm:text-lg tracking-widest">❤️❤️❤️</span>
+                    </div>
+
+                    <!-- Poin XP -->
+                    <div class="bg-amber-50 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl flex items-center gap-2">
+                        <span class="text-lg">⭐</span>
+                        <div>
+                            <span id="hud-xp" class="font-game font-bold text-amber-700 text-base sm:text-lg">0</span>
+                            <span class="text-xs font-bold text-amber-600">XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Efek Suara -->
+                    <button id="sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Aktifkan/Matikan Suara">
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <!-- Peta Progres Misi & Lencana -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <!-- Navigasi 4 Misi -->
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2 flex-1">
+                    <button onclick="navigateMission(1)" id="nav-m1" class="mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-sm">
+                        <span>🗺️</span> <span class="hidden sm:inline">Misi 1:</span> Peta
+                    </button>
+                    <button onclick="navigateMission(2)" id="nav-m2" class="mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-400 cursor-not-allowed" disabled>
+                        <span>🌊</span> <span class="hidden sm:inline">Misi 2:</span> Kasus
+                    </button>
+                    <button onclick="navigateMission(3)" id="nav-m3" class="mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-400 cursor-not-allowed" disabled>
+                        <span>🔐</span> <span class="hidden sm:inline">Misi 3:</span> Misteri
+                    </button>
+                    <button onclick="navigateMission(4)" id="nav-m4" class="mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-400 cursor-not-allowed" disabled>
+                        <span>🏆</span> <span class="hidden sm:inline">Misi 4:</span> HOTS
+                    </button>
+                </div>
+
+                <!-- Lencana Terkumpul -->
+                <div class="flex items-center gap-1.5 bg-indigo-50/80 px-3 py-1 rounded-xl border border-indigo-100 self-start md:self-auto">
+                    <span class="text-xs font-bold text-indigo-700 mr-1">Lencana:</span>
+                    <span id="badge-1" class="opacity-30 grayscale text-lg transition-all" title="Lencana Penjelajah Ekosistem">🌿</span>
+                    <span id="badge-2" class="opacity-30 grayscale text-lg transition-all" title="Lencana Pengambil Keputusan Bijak">⚖️</span>
+                    <span id="badge-3" class="opacity-30 grayscale text-lg transition-all" title="Lencana Detektif Lingkungan">🔍</span>
+                    <span id="badge-4" class="opacity-30 grayscale text-lg transition-all" title="Lencana Pemikir Kritis Utama">👑</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA APLIKASI -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- LAYAR 0: HALAMAN PEMBUKA (WELCOME SCREEN) -->
+        <section id="screen-welcome" class="bg-white rounded-3xl shadow-xl border-4 border-emerald-300 p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4">
+                <span>📚</span> E-Modul Interaktif IPAS • Kelas V Sekolah Dasar
+            </div>
+
+            <div class="text-6xl sm:text-7xl mb-4 animate-float">🌍🌱🦊</div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold text-slate-800 mb-3 leading-tight">
+                Petualangan Penjaga <span class="text-emerald-600">Ekosistem</span>
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
+                Selamat datang, Detektif Lingkungan! Mari selamatkan keseimbangan alam melalui <strong>4 Misi Berpikir Kritis</strong>. Amati masalahnya, analisis sebab-akibatnya, dan temukan solusi terbaik!
+            </p>
+
+            <!-- Kartu Tujuan Belajar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-8 text-left">
+                <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">🔎</div>
+                    <h3 class="font-bold text-sky-900 text-base">Menganalisis Masalah</h3>
+                    <p class="text-xs sm:text-sm text-sky-700 mt-1">Menemukan penyebab rusaknya rantai makanan di lingkungan sekitar.</p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">🧠</div>
+                    <h3 class="font-bold text-amber-900 text-base">Mengambil Keputusan</h3>
+                    <p class="text-xs sm:text-sm text-amber-700 mt-1">Memilih tindakan penyelamatan alam yang paling logis dan tepat.</p>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                    <div class="text-2xl mb-1">🏅</div>
+                    <h3 class="font-bold text-emerald-900 text-base">Menarik Kesimpulan</h3>
+                    <p class="text-xs sm:text-sm text-emerald-700 mt-1">Membuktikan hubungan saling ketergantungan antar makhluk hidup.</p>
+                </div>
+            </div>
+
+            <!-- Form Input Nama Siswa -->
+            <div class="max-w-md mx-auto bg-slate-50 p-5 sm:p-6 rounded-3xl border-2 border-slate-200">
+                <label for="student-name-input" class="block text-left font-bold text-slate-700 mb-2 text-sm sm:text-base">
+                    Tuliskan Nama Lengkapmu Sebelum Memulai:
+                </label>
+                <input type="text" id="student-name-input" placeholder="Contoh: Raka Pratama" 
+                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-emerald-300 focus:border-emerald-500 focus:outline-none text-base sm:text-lg font-semibold text-slate-800 mb-3 bg-white"
+                    onkeypress="if(event.key === 'Enter') startGame()">
+                <p id="name-error" class="hidden text-rose-600 text-xs font-bold mb-3 text-left">⚠️ Silakan tulis namamu terlebih dahulu ya!</p>
+                <button onclick="startGame()" class="btn-game w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game text-xl tracking-wide flex items-center justify-center gap-2">
+                    <span>🚀</span> Mulai Misi Pertama
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MISI 1: EKSPLORASI KONSEP (PETA INTERAKTIF EKOSISTEM)                  -->
+        <!-- ===================================================================== -->
+        <section id="mission-1" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl shadow-lg border-4 border-emerald-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-emerald-100 text-emerald-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+                        🗺️ MISI 1 DARI 4 • EKSPLORASI KONSEP
+                    </span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-500">
+                        Kartu Terbuka: <span id="m1-progress" class="text-emerald-600">0/4</span>
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Peta Rahasia Keseimbangan Ekosistem</h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Klik setiap kartu di bawah ini untuk mengumpulkan bekal pengetahuan sebelum terjun menyelamatkan lingkungan! Pastikan semua <strong>4 kartu konsep</strong> terbuka.
+                </p>
+
+                <!-- Grid 4 Kartu Konsep Interaktif -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-6">
+                    <!-- Kartu 1 -->
+                    <div onclick="openConceptCard(1)" id="card-concept-1" class="concept-card cursor-pointer rounded-2xl border-3 border-sky-200 bg-sky-50/70 p-5 hover:border-sky-400 relative overflow-hidden">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl">🌿</span>
+                                <div>
+                                    <span class="text-xs font-bold text-sky-600 uppercase">Kartu 1</span>
+                                    <h3 class="text-lg font-bold text-slate-800">Komponen Biotik & Abiotik</h3>
+                                </div>
+                            </div>
+                            <span id="card-status-1" class="text-xs bg-white px-2.5 py-1 rounded-full font-bold text-sky-700 border border-sky-200">Klik Baca</span>
+                        </div>
+                        <div id="card-body-1" class="hidden mt-4 pt-3 border-t border-sky-200 text-sm text-slate-700 space-y-2">
+                            <p><strong>Komponen Biotik</strong> adalah makhluk hidup dalam ekosistem, seperti tumbuhan (padi, pohon), hewan (katak, elang, ikan), dan pengurai (jamur, bakteri).</p>
+                            <p><strong>Komponen Abiotik</strong> adalah benda tak hidup yang memengaruhi kehidupan, seperti air sungai, cahaya matahari, tanah, udara, dan suhu.</p>
+                            <div class="bg-white p-2.5 rounded-xl text-xs font-semibold text-sky-800">
+                                💡 Kunci Kritis: Jika air (abiotik) tercemar limbah, ikan dan tumbuhan air (biotik) akan ikut mati!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 2 -->
+                    <div onclick="openConceptCard(2)" id="card-concept-2" class="concept-card cursor-pointer rounded-2xl border-3 border-amber-200 bg-amber-50/70 p-5 hover:border-amber-400 relative overflow-hidden">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl">🌾</span>
+                                <div>
+                                    <span class="text-xs font-bold text-amber-600 uppercase">Kartu 2</span>
+                                    <h3 class="text-lg font-bold text-slate-800">Peran dalam Rantai Makanan</h3>
+                                </div>
+                            </div>
+                            <span id="card-status-2" class="text-xs bg-white px-2.5 py-1 rounded-full font-bold text-amber-700 border border-amber-200">Klik Baca</span>
+                        </div>
+                        <div id="card-body-2" class="hidden mt-4 pt-3 border-t border-amber-200 text-sm text-slate-700 space-y-2">
+                            <p>Aliran energi terjadi melalui proses makan dan dimakan secara berurutan:</p>
+                            <p class="font-bold text-center bg-white py-2 px-3 rounded-xl text-amber-900">
+                                🌾 Padi (Produsen) ➡️ 🐀 Tikus (Konsumen I) ➡️ 🐍 Ular (Konsumen II) ➡️ 🦅 Elang (Konsumen III) ➡️ 🍄 Jamur (Pengurai)
+                            </p>
+                            <div class="bg-white p-2.5 rounded-xl text-xs font-semibold text-amber-800">
+                                💡 Kunci Kritis: Hanya tumbuhan hijau (produsen) yang dapat membuat makanan sendiri melalui fotosintesis.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 3 -->
+                    <div onclick="openConceptCard(3)" id="card-concept-3" class="concept-card cursor-pointer rounded-2xl border-3 border-rose-200 bg-rose-50/70 p-5 hover:border-rose-400 relative overflow-hidden">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl">⚠️</span>
+                                <div>
+                                    <span class="text-xs font-bold text-rose-600 uppercase">Kartu 3</span>
+                                    <h3 class="text-lg font-bold text-slate-800">Efek Domino Ketidakseimbangan</h3>
+                                </div>
+                            </div>
+                            <span id="card-status-3" class="text-xs bg-white px-2.5 py-1 rounded-full font-bold text-rose-700 border border-rose-200">Klik Baca</span>
+                        </div>
+                        <div id="card-body-3" class="hidden mt-4 pt-3 border-t border-rose-200 text-sm text-slate-700 space-y-2">
+                            <p>Jika salah satu populasi makhluk hidup berkurang drastis atau punah, seluruh rantai makanan akan terganggu.</p>
+                            <p>Contoh: Jika <strong>ular sawah diburu habis</strong> oleh manusia, maka populasi <strong>tikus akan meledak</strong> karena tidak ada pemangsanya. Akibatnya, petani gagal panen padi!</p>
+                            <div class="bg-white p-2.5 rounded-xl text-xs font-semibold text-rose-800">
+                                💡 Kunci Kritis: Hilangnya predator puncak selalu memicu ledakan populasi mangsanya.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 4 -->
+                    <div onclick="openConceptCard(4)" id="card-concept-4" class="concept-card cursor-pointer rounded-2xl border-3 border-emerald-200 bg-emerald-50/70 p-5 hover:border-emerald-400 relative overflow-hidden">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-4xl">🤝</span>
+                                <div>
+                                    <span class="text-xs font-bold text-emerald-600 uppercase">Kartu 4</span>
+                                    <h3 class="text-lg font-bold text-slate-800">Upaya Menjaga Keseimbangan</h3>
+                                </div>
+                            </div>
+                            <span id="card-status-4" class="text-xs bg-white px-2.5 py-1 rounded-full font-bold text-emerald-700 border border-emerald-200">Klik Baca</span>
+                        </div>
+                        <div id="card-body-4" class="hidden mt-4 pt-3 border-t border-emerald-200 text-sm text-slate-700 space-y-2">
+                            <p>Manusia memegang peran terbesar dalam menjaga atau merusak ekosistem. Solusi pelestarian yang bijak antara lain:</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Menggunakan <strong>musuh alami</strong> (misalnya burung hantu untuk membasmi tikus) daripada pestisida kimia berlebihan.</li>
+                                <li>Tidak membuang sampah dan limbah ke aliran sungai.</li>
+                                <li>Melakukan reboisasi dan tebang pilih hutan.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Cek Pemahaman Sebelum Lanjut Misi 2 -->
+                <div id="m1-quiz-box" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 mb-6 animate-pop">
+                    <h3 class="font-bold text-indigo-900 text-base sm:text-lg mb-2">⚡ Cek Cepat Penjelajah!</h3>
+                    <p class="text-sm text-indigo-800 mb-3">
+                        Berdasarkan peta konsep di atas, apabila populasi <strong>katak di sawah menurun drastis</strong> akibat penggunaan pestisida kimia, dampak langsung yang paling logis terjadi adalah...
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="checkM1QuickCheck(false)" class="text-left p-3 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-sm font-medium transition">
+                            A. Populasi belalang berkurang karena tidak ada makanan
+                        </button>
+                        <button onclick="checkM1QuickCheck(true)" class="text-left p-3 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-sm font-medium transition">
+                            B. Populasi belalang meningkat pesat dan merusak tanaman padi
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="btn-to-m2" onclick="unlockAndGoTo(2)" disabled class="btn-game py-3.5 px-7 rounded-2xl bg-slate-300 text-slate-500 font-game text-lg cursor-not-allowed">
+                        🔒 Buka Semua Kartu & Cek Pemahaman Dulu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MISI 2: SIMULASI PENGAMBILAN KEPUTUSAN (BRANCHING SCENARIO)            -->
+        <!-- ===================================================================== -->
+        <section id="mission-2" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl shadow-lg border-4 border-sky-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-sky-100 text-sky-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+                        🌊 MISI 2 DARI 4 • SIMULASI STUDI KASUS NYATA
+                    </span>
+                    <span class="text-xs sm:text-sm font-bold text-sky-700">
+                        Tahap Keputusan: <span id="m2-step-indicator">1 / 2</span>
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Krisis Ekosistem Sungai Ciliwung & Sawah Desa</h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Kamu ditunjuk menjadi Ketua Tim Penyelamat Lingkungan! Baca situasi lapangan dengan saksama, analisis sebab-akibatnya, dan pilih keputusan terbaik.
+                </p>
+
+                <!-- Kontainer Skenario Dinamis -->
+                <div id="m2-scenario-container" class="bg-gradient-to-br from-sky-50 to-emerald-50 border-2 border-sky-200 rounded-3xl p-5 sm:p-7">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MISI 3: TEKA-TEKI MISTERI LINGKUNGAN (DIGITAL ESCAPE ROOM)            -->
+        <!-- ===================================================================== -->
+        <section id="mission-3" class="hidden space-y-6 animate-pop">
+            <div class="bg-slate-900 text-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+                        🔐 MISI 3 DARI 4 • DIGITAL ESCAPE ROOM
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-300">Kunci Brankas Terbuka:</span>
+                        <span id="escape-locks" class="text-lg">🔒 🔒 🔒</span>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-2">Misteri Brankas Penyelamat Ekosistem</h2>
+                <p class="text-slate-300 text-sm sm:text-base mb-6">
+                    Pintu bendungan air otomatis terkunci! Pecahkan <strong>3 teka-teki logika ekosistem</strong> secara berurutan untuk mendapatkan 3 digit kode rahasia dan menyelamatkan seluruh habitat ikan.
+                </p>
+
+                <!-- Area Teka-Teki Aktif -->
+                <div id="escape-room-stage" class="bg-slate-800/90 border-2 border-slate-700 rounded-3xl p-5 sm:p-7">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MISI 4: EVALUASI HOTS & KESIMPULAN MANDIRI                            -->
+        <!-- ===================================================================== -->
+        <section id="mission-4" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl shadow-lg border-4 border-purple-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-purple-100 text-purple-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+                        🏆 MISI 4 DARI 4 • TANTANGAN BERPIKIR TINGKAT TINGGI (HOTS)
+                    </span>
+                    <span class="text-xs sm:text-sm font-bold text-purple-700">
+                        Pertanyaan <span id="m4-q-num">1</span> dari 3
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Uji Analisis & Penarikan Kesimpulan</h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Gunakan seluruh pengalamanmu dari Misi 1 hingga Misi 3 untuk memecahkan soal analisis berikut dan merumuskan kesimpulan ilmiah!
+                </p>
+
+                <!-- Kontainer Soal HOTS -->
+                <div id="m4-quiz-container" class="bg-purple-50/70 border-2 border-purple-200 rounded-3xl p-5 sm:p-7">
+                    <!-- Diisi via JavaScript -->
+                </div>
+
+                <!-- Kotak Penarikan Kesimpulan Mandiri (Muncul setelah 3 soal HOTS selesai) -->
+                <div id="m4-conclusion-box" class="hidden mt-6 bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 animate-pop">
+                    <h3 class="text-xl font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                        <span>✍️</span> Tugas Akhir: Tarik Kesimpulan Mandirirmu!
+                    </h3>
+                    <p class="text-sm text-emerald-800 mb-4">
+                        Berdasarkan seluruh petualanganmu hari ini, tuliskan kesimpulanmu dengan bahasamu sendiri: <strong>Mengapa menjaga keseimbangan setiap komponen dalam ekosistem sangat penting bagi kehidupan manusia?</strong>
+                    </p>
+                    <textarea id="student-conclusion-text" rows="3" placeholder="Tuliskan kesimpulanmu di sini (minimal 1 kalimat lengkap)..." 
+                        class="w-full p-4 rounded-2xl border-2 border-emerald-300 focus:border-emerald-500 focus:outline-none text-slate-800 text-sm sm:text-base bg-white mb-3"></textarea>
+                    <p id="conclusion-error" class="hidden text-rose-600 text-xs font-bold mb-3">⚠️ Ayo tuliskan kesimpulanmu minimal 15 huruf agar layak mendapatkan Sertifikat!</p>
+                    <button onclick="finishAllMissions()" class="btn-game w-full sm:w-auto py-3.5 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-game text-lg">
+                        🎓 Selesaikan Misi & Lihat Sertifikat!
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- LAYAR AKHIR: SERTIFIKAT & REKAP SKOR BERPIKIR KRITIS                  -->
+        <!-- ===================================================================== -->
+        <section id="screen-certificate" class="hidden space-y-6 animate-pop">
+            <div id="certificate-area" class="bg-white rounded-3xl shadow-2xl border-8 border-double border-emerald-500 p-6 sm:p-12 text-center relative overflow-hidden">
+                <!-- Dekorasi sudut -->
+                <div class="text-5xl mb-3">🏆🌟🌿</div>
+                <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-emerald-600 mb-1">
+                    E-Modul Interaktif IPAS Kelas V Sekolah Dasar
+                </p>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">SERTIFIKAT PENJAGA EKOSISTEM</h2>
+                <p class="text-slate-500 text-sm sm:text-base mb-6">Diberikan dengan bangga kepada:</p>
+
+                <div class="inline-block border-b-4 border-emerald-400 px-8 pb-2 mb-6">
+                    <h3 id="cert-student-name" class="text-2xl sm:text-4xl font-bold text-emerald-700">Nama Siswa</h3>
+                </div>
+
+                <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-6 leading-relaxed">
+                    Telah berhasil menuntaskan seluruh <strong>4 Misi Berpikir Kritis</strong> pada materi <em>Ekosistem dan Keseimbangan Lingkungan</em> dengan predikat:
+                    <br>
+                    <span id="cert-predicate" class="inline-block mt-2 px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-base sm:text-lg">
+                        Detektif Ekosistem Utama
+                    </span>
+                </p>
+
+                <!-- Rekap Statistik & Lencana -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mb-6">
+                    <div class="bg-amber-50 border-2 border-amber-200 p-3 rounded-2xl">
+                        <p class="text-xs text-amber-700 font-bold">Total Skor XP</p>
+                        <p id="cert-xp" class="text-2xl font-game font-bold text-amber-600">0 XP</p>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-200 p-3 rounded-2xl">
+                        <p class="text-xs text-sky-700 font-bold">Akurasi Analisis</p>
+                        <p id="cert-accuracy" class="text-2xl font-game font-bold text-sky-600">100%</p>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 p-3 rounded-2xl">
+                        <p class="text-xs text-rose-700 font-bold">Sisa Nyawa</p>
+                        <p id="cert-hearts" class="text-xl font-bold text-rose-600">❤️❤️❤️</p>
+                    </div>
+                    <div class="bg-indigo-50 border-2 border-indigo-200 p-3 rounded-2xl">
+                        <p class="text-xs text-indigo-700 font-bold">Lencana Diraih</p>
+                        <p class="text-xl">🌿 ⚖️ 🔍 👑</p>
+                    </div>
+                </div>
+
+                <!-- Kesimpulan Siswa yang Ditampilkan di Sertifikat -->
+                <div class="max-w-2xl mx-auto bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-left mb-6">
+                    <p class="text-xs font-bold text-slate-500 uppercase mb-1">Kesimpulan Ilmiah Siswa:</p>
+                    <p id="cert-conclusion" class="text-sm sm:text-base text-slate-700 italic">""</p>
+                </div>
+
+                <div class="text-xs text-slate-400">
+                    Diselesaikan pada <span id="cert-date"></span> • Pembelajaran Berbasis Game-Based Learning (GBL)
+                </div>
+            </div>
+
+            <!-- Tombol Aksi di Bawah Sertifikat -->
+            <div class="no-print flex flex-wrap items-center justify-center gap-4">
+                <button onclick="window.print()" class="btn-game py-3.5 px-7 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-game text-lg flex items-center gap-2">
+                    <span>🖨️</span> Cetak / Simpan PDF Sertifikat
+                </button>
+                <button onclick="resetEntireModule()" class="btn-game py-3.5 px-7 rounded-2xl bg-slate-600 hover:bg-slate-700 text-white font-game text-lg flex items-center gap-2">
+                    <span>🔄</span> Ulangi Petualangan
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // STATE GLOBAL APLIKASI E-MODUL GBL
+        // =========================================================================
+        const gameState = {
+            studentName: '',
+            xp: 0,
+            hearts: 3,
+            maxHearts: 3,
+            soundEnabled: true,
+            unlockedMission: 1,
+            currentMission: 0,
+            attemptsTotal: 0,
+            attemptsCorrect: 0,
+            // State Misi 1
+            openedCards: new Set(),
+            m1QuickCheckPassed: false,
+            // State Misi 2
+            m2Step: 0,
+            // State Misi 3
+            m3Stage: 0,
+            escapeCodes: [],
+            // State Misi 4
+            m4QuestionIndex: 0
+        };
+
+        // =========================================================================
+        // SISTEM EFEK SUARA SINTETIS (TONE.JS) - TANPA FILE AUDIO EKSTERNAL
+        // =========================================================================
+        let synth = null;
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.15);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Bb2"], "8n", now);
+                } else if (type === 'badge') {
+                    synth.triggerAttackRelease(["G4", "B4", "D5", "G5"], "8n", now);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir audio sebelum interaksi penuh
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-toggle').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        // =========================================================================
+        // FUNGSI UTILITAS UI, SKOR, NYAWA, & MODAL UMPAN BALIK
+        // =========================================================================
+        function updateHUD() {
+            document.getElementById('hud-xp').textContent = gameState.xp;
+            let heartStr = '';
+            for (let i = 0; i < gameState.maxHearts; i++) {
+                heartStr += i < gameState.hearts ? '❤️' : '🖤';
+            }
+            document.getElementById('hud-hearts').textContent = heartStr;
+        }
+
+        function addXP(points) {
+            gameState.xp += points;
+            updateHUD();
+        }
+
+        function loseHeart() {
+            if (gameState.hearts > 1) {
+                gameState.hearts--;
+            } else {
+                // Beri kesempatan pemulihan agar siswa tetap bisa belajar dengan refleksi
+                gameState.hearts = 1;
+            }
+            updateHUD();
+        }
+
+        function unlockBadge(badgeNumber) {
+            const badgeEl = document.getElementById(`badge-${badgeNumber}`);
+            if (badgeEl) {
+                badgeEl.classList.remove('opacity-30', 'grayscale');
+                badgeEl.classList.add('scale-125');
+                setTimeout(() => badgeEl.classList.remove('scale-125'), 400);
+            }
+            playSound('badge');
+        }
+
+        let modalCallback = null;
+        function showFeedbackModal({ isSuccess, title, message, scaffolding = null, btnText = "Lanjutkan", onClose = null }) {
+            const modal = document.getElementById('feedback-modal');
+            const iconEl = document.getElementById('modal-icon');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const scaffBox = document.getElementById('modal-scaffolding');
+            const scaffText = document.getElementById('modal-scaffolding-text');
+            const closeBtn = document.getElementById('modal-close-btn');
+
+            iconEl.textContent = isSuccess ? '🌟' : '🤔';
+            titleEl.textContent = title;
+            titleEl.className = `text-2xl font-bold mb-2 ${isSuccess ? 'text-emerald-700' : 'text-rose-700'}`;
+            msgEl.textContent = message;
+
+            if (scaffolding) {
+                scaffBox.classList.remove('hidden');
+                scaffText.textContent = scaffolding;
+            } else {
+                scaffBox.classList.add('hidden');
+            }
+
+            closeBtn.textContent = btnText;
+            closeBtn.className = `btn-game w-full py-3.5 px-6 rounded-2xl text-white font-game text-lg tracking-wide ${
+                isSuccess ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-amber-500 hover:bg-amber-600'
+            }`;
+
+            modalCallback = onClose;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            playSound('click');
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof modalCallback === 'function') {
+                const cb = modalCallback;
+                modalCallback = null;
+                cb();
+            }
+        }
+
+        // =========================================================================
+        // NAVIGASI ANTAR LAYAR & MISI
+        // =========================================================================
+        function startGame() {
+            const input = document.getElementById('student-name-input');
+            const errorEl = document.getElementById('name-error');
+            const name = input.value.trim();
+
+            if (!name) {
+                errorEl.classList.remove('hidden');
+                input.focus();
+                playSound('wrong');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            gameState.studentName = name;
+            document.getElementById('hud-student-name').textContent = name;
+
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            
+            playSound('success');
+            navigateMission(1);
+        }
+
+        function navigateMission(missionNum) {
+            if (missionNum > gameState.unlockedMission) return;
+            playSound('click');
+            gameState.currentMission = missionNum;
+
+            // Sembunyikan semua section misi
+            [1, 2, 3, 4].forEach(num => {
+                document.getElementById(`mission-${num}`).classList.add('hidden');
+                const tab = document.getElementById(`nav-m${num}`);
+                if (num <= gameState.unlockedMission) {
+                    tab.disabled = false;
+                    tab.classList.remove('cursor-not-allowed', 'text-slate-400', 'bg-slate-100');
+                    if (num === missionNum) {
+                        tab.className = 'mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-sm';
+                    } else {
+                        tab.className = 'mission-tab py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition';
+                    }
+                }
+            });
+
+            document.getElementById(`mission-${missionNum}`).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function unlockAndGoTo(nextMission) {
+            if (nextMission > gameState.unlockedMission) {
+                gameState.unlockedMission = nextMission;
+            }
+            if (nextMission === 2) renderMission2();
+            if (nextMission === 3) renderMission3();
+            if (nextMission === 4) renderMission4();
+            navigateMission(nextMission);
+        }
+
+        // =========================================================================
+        // LOGIKA MISI 1: KARTU KONSEP INTERAKTIF
+        // =========================================================================
+        function openConceptCard(cardId) {
+            playSound('click');
+            const body = document.getElementById(`card-body-${cardId}`);
+            const status = document.getElementById(`card-status-${cardId}`);
+            
+            body.classList.remove('hidden');
+            if (!gameState.openedCards.has(cardId)) {
+                gameState.openedCards.add(cardId);
+                status.textContent = '✅ Terbuka';
+                status.className = 'text-xs bg-emerald-500 px-2.5 py-1 rounded-full font-bold text-white';
+                addXP(25);
+            }
+
+            document.getElementById('m1-progress').textContent = `${gameState.openedCards.size}/4`;
+
+            if (gameState.openedCards.size === 4) {
+                document.getElementById('m1-quiz-box').classList.remove('hidden');
+            }
+        }
+
+        function checkM1QuickCheck(isCorrect) {
+            gameState.attemptsTotal++;
+            if (isCorrect) {
+                gameState.attemptsCorrect++;
+                if (!gameState.m1QuickCheckPassed) {
+                    gameState.m1QuickCheckPassed = true;
+                    addXP(50);
+                    unlockBadge(1);
+                }
+                playSound('success');
+                const btnNext = document.getElementById('btn-to-m2');
+                btnNext.disabled = false;
+                btnNext.className = 'btn-game py-3.5 px-7 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-game text-lg cursor-pointer';
+                btnNext.textContent = '🚀 Lanjut ke Misi 2: Studi Kasus!';
+
+                showFeedbackModal({
+                    isSuccess: true,
+                    title: 'Analisis Tepat! (+50 XP)',
+                    message: 'Benar sekali! Katak adalah pemangsa alami belalang. Jika populasi katak berkurang akibat pestisida, belalang tidak memiliki predator sehingga jumlahnya meledak dan memakan tanaman padi.',
+                    btnText: 'Siap Lanjut Misi 2!'
+                });
+            } else {
+                loseHeart();
+                playSound('wrong');
+                showFeedbackModal({
+                    isSuccess: false,
+                    title: 'Mari Cermati Lagi!',
+                    message: 'Jawabanmu belum tepat. Ingatlah posisi katak dan belalang dalam rantai makanan di sawah.',
+                    scaffolding: 'Dalam rantai makanan: Padi ➡️ Belalang ➡️ Katak. Katak memakan belalang. Apa yang terjadi pada belalang jika pemangsanya (katak) menghilang?',
+                    btnText: 'Coba Analisis Ulang'
+                });
+            }
+        }
+
+        // =========================================================================
+        // LOGIKA MISI 2: BRANCHING SCENARIO (SIMULASI PENGAMBILAN KEPUTUSAN)
+        // =========================================================================
+        const m2Scenarios = [
+            {
+                badge: "Kasus 1: Pencemaran Hulu Sungai",
+                title: "Air Sungai Ciliwung Berubah Keruh & Ikan Mati Mengambang",
+                story: "Warga melaporkan banyak ikan lokal mati di aliran sungai dekat pemukiman. Setelah timmu menyelidiki lapangan, ditemukan dua fakta: (1) Banyak sampah plastik dan limbah detergen rumah tangga dibuang langsung ke sungai, serta (2) Tumbuhan enceng gondok tumbuh terlalu rapat menutupi permukaan air.",
+                question: "Sebagai Ketua Tim Penyelamat Lingkungan, tindakan analisis dan solusi pertama apa yang paling tepat untuk memulihkan ekosistem sungai tersebut?",
+                options: [
+                    {
+                        text: "A. Menaburkan obat kimia pembasmi tanaman air ke seluruh sungai agar enceng gondok langsung mati membusuk di dasar sungai.",
+                        isCorrect: false,
+                        feedback: "Waduh! Obat kimia justru menambah racun di air dan pembusukan enceng gondok di dasar sungai akan menghabiskan oksigen bagi ikan.",
+                        scaffolding: "Pikirkan komponen abiotik air! Jika bahan kimia dimasukkan ke sungai, bagaimana nasib ikan dan udang yang bernapas di dalam air?"
+                    },
+                    {
+                        text: "B. Membersihkan sampah dan mengangkat sebagian enceng gondok secara berkala agar cahaya matahari kembali masuk ke air, sambil membuat aturan larangan pembuangan limbah.",
+                        isCorrect: true,
+                        feedback: "Keputusan sangat bijak! Mengangkat sampah dan mengurangi enceng gondok membuat cahaya matahari menembus air sehingga fitoplankton dan tumbuhan air bisa berfotosintesis menghasilkan oksigen bagi ikan."
+                    },
+                    {
+                        text: "C. Memindahkan seluruh ikan yang tersisa ke kolam semen dan membiarkan sungai tetap kotor karena sulit dibersihkan.",
+                        isCorrect: false,
+                        feedback: "Memindahkan ikan tidak menyelesaikan akar masalah. Ekosistem sungai akan rusak permanen dan memicu banjir saat hujan.",
+                        scaffolding: "Berpikir kritis berarti menyelesaikan akar penyebab masalahnya, bukan menghindarinya. Apa penyebab utama air kekurangan oksigen dan tercemar?"
+                    }
+                ]
+            },
+            {
+                badge: "Kasus 2: Serangan Hama Tikus di Sawah",
+                title: "Petani Desa Mengeluh Gagal Panen Akibat Hama Tikus",
+                story: "Di area persawahan hilir sungai, tanaman padi banyak yang rusak digigit tikus. Sebagian warga mengusulkan untuk menyemprotkan racun tikus dosis tinggi di seluruh pematang sawah dan memburu burung hantu yang dianggap menyeramkan.",
+                question: "Bagaimana keputusan ilmiah terbaik yang kamu rekomendasikan kepada para petani agar panen selamat tanpa merusak rantai makanan?",
+                options: [
+                    {
+                        text: "A. Melestarikan predator alami tikus seperti burung hantu dan ular sawah, serta menjaga kebersihan saluran irigasi sawah.",
+                        isCorrect: true,
+                        feedback: "Luar biasa! Burung hantu adalah predator alami yang mampu memangsa beberapa ekor tikus setiap malam tanpa mencemari tanah maupun padi dengan racun kimia."
+                    },
+                    {
+                        text: "B. Setuju menyemprotkan racun kimia dosis tinggi agar semua tikus, serangga, dan burung di sawah mati bersamaan.",
+                        isCorrect: false,
+                        feedback: "Bahaya! Racun kimia akan meresap ke bulir padi yang dimakan manusia dan membunuh hewan lain yang menguntungkan petani.",
+                        scaffolding: "Ingat Kartu Konsep 4! Cara apa yang memanfaatkan rantai makanan alami untuk mengendalikan populasi hama tanpa bahan kimia berbahaya?"
+                    },
+                    {
+                        text: "C. Membakar seluruh jerami dan pepohonan di sekitar sawah agar tidak ada hewan yang berani mendekati sawah.",
+                        isCorrect: false,
+                        feedback: "Membakar lahan akan merusak kesuburan tanah (komponen abiotik) dan menyebabkan polusi udara.",
+                        scaffolding: "Jika semua pepohonan di sekitar sawah dibakar, di mana burung pemakan serangga dan burung hantu akan bersarang?"
+                    }
+                ]
+            }
+        ];
+
+        function renderMission2() {
+            const container = document.getElementById('m2-scenario-container');
+            const current = m2Scenarios[gameState.m2Step];
+            document.getElementById('m2-step-indicator').textContent = `${gameState.m2Step + 1} / ${m2Scenarios.length}`;
+
+            let optionsHtml = current.options.map((opt, idx) => `
+                <button onclick="handleM2Choice(${idx})" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-sky-100/80 border-2 border-sky-200 hover:border-sky-400 transition shadow-sm flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">${opt.text}</span>
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="inline-block bg-white px-3 py-1 rounded-full text-xs font-bold text-sky-700 border border-sky-200 mb-3">
+                    ${current.badge}
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">${current.title}</h3>
+                <div class="bg-white/90 p-4 rounded-2xl border border-sky-100 text-slate-700 text-sm sm:text-base leading-relaxed mb-5">
+                    📋 <strong>Laporan Lapangan:</strong> ${current.story}
+                </div>
+                <p class="font-bold text-slate-800 text-sm sm:text-base mb-3">❓ ${current.question}</p>
+                <div class="space-y-3">
+                    ${optionsHtml}
+                </div>
+            `;
+        }
+
+        function handleM2Choice(optionIdx) {
+            const current = m2Scenarios[gameState.m2Step];
+            const chosen = current.options[optionIdx];
+            gameState.attemptsTotal++;
+
+            if (chosen.isCorrect) {
+                gameState.attemptsCorrect++;
+                addXP(75);
+                playSound('success');
+
+                if (gameState.m2Step < m2Scenarios.length - 1) {
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: 'Keputusan Cerdas! (+75 XP)',
+                        message: chosen.feedback,
+                        btnText: 'Lanjut ke Kasus Berikutnya',
+                        onClose: () => {
+                            gameState.m2Step++;
+                            renderMission2();
+                        }
+                    });
+                } else {
+                    unlockBadge(2);
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: 'Misi 2 Tuntas! (+75 XP & Lencana)',
+                        message: chosen.feedback + " Kamu berhasil memulihkan ekosistem sungai dan sawah!",
+                        btnText: 'Masuk ke Misi 3: Escape Room 🔐',
+                        onClose: () => unlockAndGoTo(3)
+                    });
+                }
+            } else {
+                loseHeart();
+                playSound('wrong');
+                showFeedbackModal({
+                    isSuccess: false,
+                    title: 'Dampak Lingkungan Kurang Tepat!',
+                    message: chosen.feedback,
+                    scaffolding: chosen.scaffolding,
+                    btnText: 'Evaluasi Ulang Pilihanmu'
+                });
+            }
+        }
+
+        // =========================================================================
+        // LOGIKA MISI 3: DIGITAL ESCAPE ROOM (3 TEKA-TEKI LOGIKA BERURUTAN)
+        // =========================================================================
+        const escapePuzzles = [
+            {
+                lockNum: 1,
+                title: "Kunci Pertama: Kode Aliran Energi",
+                clue: "Perhatikan urutan rantai makanan ekosistem danau berikut: [1] Ganggang Hijau ➡️ [2] Ikan Kecil ➡️ [3] Ikan Gabus ➡️ [4] Burung Bangau. Jika terjadi tumpahan minyak yang memusnahkan nomor [1], komponen nomor berapakah yang menjadi KONSUMEN TINGKAT II yang akan kehilangan sumber makanannya secara bertahap?",
+                hint: "Produsen adalah [1]. Konsumen I adalah [2] yang memakan [1]. Maka Konsumen II adalah makhluk hidup yang memakan [2].",
+                correctCode: "3",
+                choices: ["1", "2", "3", "4"]
+            },
+            {
+                lockNum: 2,
+                title: "Kunci Kedua: Detektif Hubungan Simbiosis",
+                clue: "Di kebun sekolah, terdapat pohon mangga yang ditumbuhi tumbuhan benalu. Lama-kelamaan ranting pohon mangga mengering karena sari makanannya diserap benalu. Berapa jumlah hubungan yang MERUGIKAN salah satu pihak (Parasitisme) pada peristiwa tersebut? Masukkan angka (1, 2, 3, atau 4) sebagai digit kedua!",
+                hint: "Benalu untung karena mendapat makanan, sedangkan pohon mangga dirugikan. Peristiwa ini merupakan 1 contoh simbiosis parasitisme.",
+                correctCode: "1",
+                choices: ["1", "2", "3", "4"]
+            },
+            {
+                lockNum: 3,
+                title: "Kunci Terakhir: Kode Keseimbangan Populasi",
+                clue: "Dalam sebuah ekosistem padang rumput terdapat 4 jenis makhluk hidup: Rumput, Kelinci, Rubah, dan Elang. Jika perburuan liar membuat Rubah dan Elang (2 predator) hilang, berapa jenis makhluk hidup tersisa yang populasinya akan meningkat drastis hingga menghabiskan rumput?",
+                hint: "Tersisa Rumput dan Kelinci. Karena tidak ada pemangsa (Rubah dan Elang), maka hanya 1 jenis hewan pemakan rumput yang populasinya meledak.",
+                correctCode: "1",
+                choices: ["1", "2", "3", "4"]
+            }
+        ];
+
+        function renderMission3() {
+            const stage = document.getElementById('escape-room-stage');
+            const puzzle = escapePuzzles[gameState.m3Stage];
+
+            // Update visual gembok
+            let lockIcons = '';
+            for (let i = 0; i < 3; i++) {
+                lockIcons += i < gameState.m3Stage ? '🔓 ' : '🔒 ';
+            }
+            document.getElementById('escape-locks').textContent = lockIcons;
+
+            const buttonsHtml = puzzle.choices.map(num => `
+                <button onclick="checkEscapeCode('${num}')" class="btn-game py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-game text-2xl font-bold">
+                    Kode ${num}
+                </button>
+            `).join('');
+
+            stage.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Teka-Teki ${puzzle.lockNum} dari 3</span>
+                    <span class="text-xs bg-slate-700 px-3 py-1 rounded-full text-slate-200">Kode Terkumpul: ${gameState.escapeCodes.join(' - ') || 'Belum ada'}</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">${puzzle.title}</h3>
+                <div class="bg-slate-900/90 border border-slate-600 p-4 sm:p-5 rounded-2xl text-slate-200 text-sm sm:text-base leading-relaxed mb-5">
+                    🧩 <strong>Petunjuk Misteri:</strong> ${puzzle.clue}
+                </div>
+                <p class="text-sm font-bold text-amber-300 mb-3">Pilih Angka Kunci untuk Membuka Gembok ke-${puzzle.lockNum}:</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    ${buttonsHtml}
+                </div>
+            `;
+        }
+
+        function checkEscapeCode(selectedCode) {
+            const puzzle = escapePuzzles[gameState.m3Stage];
+            gameState.attemptsTotal++;
+
+            if (selectedCode === puzzle.correctCode) {
+                gameState.attemptsCorrect++;
+                gameState.escapeCodes.push(selectedCode);
+                addXP(60);
+                playSound('success');
+
+                if (gameState.m3Stage < escapePuzzles.length - 1) {
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: `Klik! Gembok ke-${puzzle.lockNum} Terbuka! (+60 XP)`,
+                        message: `Angka ${selectedCode} adalah kode yang tepat! Mari pecahkan teka-teki berikutnya.`,
+                        btnText: 'Buka Teka-Teki Berikutnya',
+                        onClose: () => {
+                            gameState.m3Stage++;
+                            renderMission3();
+                        }
+                    });
+                } else {
+                    document.getElementById('escape-locks').textContent = '🔓 🔓 🔓';
+                    unlockBadge(3);
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: 'Brankas Terbuka! Kode: 3 - 1 - 1 (+60 XP)',
+                        message: 'Selamat Detektif! Pintu bendungan air telah terbuka dan aliran oksigen sungai kembali normal. Kamu meraih Lencana Detektif Lingkungan!',
+                        btnText: 'Lanjut ke Misi Terakhir: HOTS 🏆',
+                        onClose: () => unlockAndGoTo(4)
+                    });
+                }
+            } else {
+                loseHeart();
+                playSound('wrong');
+                showFeedbackModal({
+                    isSuccess: false,
+                    title: 'Kode Salah! Gembok Masih Terkunci',
+                    message: `Angka ${selectedCode} belum membuka kunci brankas. Baca kembali petunjuk logika dengan teliti.`,
+                    scaffolding: puzzle.hint,
+                    btnText: 'Coba Lagi'
+                });
+            }
+        }
+
+        // =========================================================================
+        // LOGIKA MISI 4: EVALUASI HOTS & KESIMPULAN MANDIRI
+        // =========================================================================
+        const hotsQuestions = [
+            {
+                question: "1. Perhatikan jaring-jaring makanan di kebun: Tumbuhan Sawi dimakan oleh Ulat dan Belalang. Ulat dan Belalang dimakan oleh Burung Pipit dan Katak. Selanjutnya, Burung Pipit dan Katak dimakan oleh Ular. Apabila petani menangkap semua Burung Pipit untuk dijual, analisis dampak jangka panjang yang paling tepat adalah...",
+                options: [
+                    "A. Tanaman sawi tumbuh semakin subur karena tidak ada burung yang memakannya.",
+                    "B. Populasi ulat dan belalang meningkat sehingga katak memiliki lebih banyak makanan, namun tanaman sawi terancam rusak.",
+                    "C. Ular akan langsung punah seketika karena tidak ada lagi makhluk hidup di kebun.",
+                    "D. Populasi belalang menurun drastis karena ulat memakan seluruh daun sawi."
+                ],
+                correctIndex: 1,
+                explanation: "Ketika Burung Pipit hilang, pemangsa ulat dan belalang berkurang sehingga jumlah ulat dan belalang meningkat (merusak sawi), sementara katak masih mendapat makanan dan ular masih bisa memangsa katak.",
+                scaffolding: "Perhatikan ada dua pemangsa ulat/belalang, yaitu Burung Pipit dan Katak. Jika Burung Pipit hilang, siapa yang masih memakan ulat dan apa dampaknya pada sawi?"
+            },
+            {
+                question: "2. Dua kelompok siswa mengamati dua kolam berbeda. Kolam A memiliki air jernih, banyak tumbuhan air teratai, ikan kecil, dan katak. Kolam B airnya tertutup busa limbah sabun, tidak ada tumbuhan air, dan hanya terdapat jentik nyamuk. Mengapa jentik nyamuk berkembang biak sangat banyak di Kolam B dibandingkan Kolam A?",
+                options: [
+                    "A. Karena nyamuk menyukai air yang berbau wangi sabun.",
+                    "B. Karena di Kolam B tidak ada ikan kecil dan katak sebagai predator alami pemakan jentik nyamuk akibat air yang tercemar.",
+                    "C. Karena tumbuhan teratai di Kolam A memakan seluruh jentik nyamuk.",
+                    "D. Karena air di Kolam B mengalir lebih deras daripada Kolam A."
+                ],
+                correctIndex: 1,
+                explanation: "Pencemaran limbah sabun mematikan ikan kecil dan katak (predator alami jentik nyamuk). Hilangnya predator membuat jentik nyamuk berkembang tanpa kendali.",
+                scaffolding: "Bandingkan makhluk hidup yang ada di Kolam A dan Kolam B! Hewan apa di Kolam A yang biasanya memakan jentik nyamuk?"
+            },
+            {
+                question: "3. Pemerintah kota berencana membangun taman kota baru di lahan bekas tempat pembuangan sampah. Agar taman tersebut menjadi ekosistem buatan yang seimbang dan berkelanjutan, rancangan komponen ekosistem manakah yang paling tepat?",
+                options: [
+                    "A. Menanam berbagai pohon peneduh dan bunga (produsen), membuat kolam ikan kecil, serta menyediakan tempat sampah terpilah.",
+                    "B. Menutup seluruh permukaan tanah dengan beton agar taman terlihat bersih tanpa rumput dan serangga.",
+                    "C. Hanya menanam satu jenis rumput hias dan menyemprotkan pembasmi serangga setiap pagi agar tidak ada kupu-kupu.",
+                    "D. Melepaskan banyak ular dan elang di tengah taman bermain anak-anak agar rantai makanan lengkap."
+                ],
+                correctIndex: 0,
+                explanation: "Ekosistem buatan yang seimbang membutuhkan produsen (pohon dan bunga), konsumen (ikan, kupu-kupu, burung kecil), serta pengelolaan komponen abiotik yang bersih dari sampah.",
+                scaffolding: "Ekosistem yang sehat memerlukan produsen (tumbuhan hijau) sebagai penghasil oksigen dan sumber energi awal, serta aman bagi manusia."
+            }
+        ];
+
+        function renderMission4() {
+            const container = document.getElementById('m4-quiz-container');
+            const q = hotsQuestions[gameState.m4QuestionIndex];
+            document.getElementById('m4-q-num').textContent = gameState.m4QuestionIndex + 1;
+
+            const optsHtml = q.options.map((opt, idx) => `
+                <button onclick="checkHotsAnswer(${idx})" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-purple-100/80 border-2 border-purple-200 hover:border-purple-400 transition text-sm sm:text-base font-medium text-slate-800">
+                    ${opt}
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <p class="font-bold text-slate-800 text-base sm:text-lg leading-relaxed mb-4">${q.question}</p>
+                <div class="space-y-3">
+                    ${optsHtml}
+                </div>
+            `;
+        }
+
+        function checkHotsAnswer(selectedIdx) {
+            const q = hotsQuestions[gameState.m4QuestionIndex];
+            gameState.attemptsTotal++;
+
+            if (selectedIdx === q.correctIndex) {
+                gameState.attemptsCorrect++;
+                addXP(80);
+                playSound('success');
+
+                if (gameState.m4QuestionIndex < hotsQuestions.length - 1) {
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: 'Analisis HOTS Luar Biasa! (+80 XP)',
+                        message: q.explanation,
+                        btnText: 'Lanjut ke Soal HOTS Berikutnya',
+                        onClose: () => {
+                            gameState.m4QuestionIndex++;
+                            renderMission4();
+                        }
+                    });
+                } else {
+                    unlockBadge(4);
+                    showFeedbackModal({
+                        isSuccess: true,
+                        title: 'Semua Tantangan HOTS Selesai! (+80 XP)',
+                        message: q.explanation + " Sekarang selesaikan langkah terakhir dengan menuliskan kesimpulan mandirimu!",
+                        btnText: 'Tulis Kesimpulan Akhir ✍️',
+                        onClose: () => {
+                            document.getElementById('m4-quiz-container').innerHTML = `
+                                <div class="text-center py-4 text-emerald-700 font-bold text-lg">
+                                    ✅ Seluruh Soal Analisis HOTS Telah Dijawab dengan Tepat!
+                                </div>
+                            `;
+                            document.getElementById('m4-conclusion-box').classList.remove('hidden');
+                        }
+                    });
+                }
+            } else {
+                loseHeart();
+                playSound('wrong');
+                showFeedbackModal({
+                    isSuccess: false,
+                    title: 'Mari Pertajam Analisismu!',
+                    message: 'Pilihan tersebut belum mencerminkan hubungan sebab-akibat yang paling tepat dalam ekosistem.',
+                    scaffolding: q.scaffolding,
+                    btnText: 'Coba Analisis Kembali'
+                });
+            }
+        }
+
+        // =========================================================================
+        // PENYELESAIAN MODUL & PEMBUATAN SERTIFIKAT
+        // =========================================================================
+        function finishAllMissions() {
+            const conclusionInput = document.getElementById('student-conclusion-text');
+            const errorEl = document.getElementById('conclusion-error');
+            const text = conclusionInput.value.trim();
+
+            if (text.length < 15) {
+                errorEl.classList.remove('hidden');
+                conclusionInput.focus();
+                playSound('wrong');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            addXP(100);
+            playSound('badge');
+
+            // Hitung akurasi analisis berpikir kritis
+            const accuracy = gameState.attemptsTotal > 0 
+                ? Math.round((gameState.attemptsCorrect / gameState.attemptsTotal) * 100) 
+                : 100;
+
+            let predicate = "Penjaga Ekosistem Tangguh";
+            if (accuracy >= 85) predicate = "Detektif Ekosistem & Pemikir Kritis Utama 🌟";
+            else if (accuracy >= 65) predicate = "Analis Lingkungan Andal 🌿";
+
+            // Isi data sertifikat
+            document.getElementById('cert-student-name').textContent = gameState.studentName;
+            document.getElementById('cert-predicate').textContent = predicate;
+            document.getElementById('cert-xp').textContent = `${gameState.xp} XP`;
+            document.getElementById('cert-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('cert-hearts').textContent = document.getElementById('hud-hearts').textContent;
+            document.getElementById('cert-conclusion').textContent = `"${text}"`;
+
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('cert-date').textContent = dateStr;
+
+            // Tampilkan layar sertifikat
+            document.getElementById('mission-4').classList.add('hidden');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetEntireModule() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
