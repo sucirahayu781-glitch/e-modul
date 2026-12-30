@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REKA TEACHER — Ruang Kerja Guru</title>
+<style>
+:root{
+ --yellow:#f5c84c;--yellow-soft:#fff5cf;--pink:#f7dce7;--blue:#dcecff;
+ --mint:#dff3e9;--lav:#e9e2fb;--ink:#344054;--muted:#7b8494;
+ --paper:#fff;--bg:#f7f8fc;--line:#edf0f5;--shadow:0 10px 30px rgba(49,60,90,.07);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:250px;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:fixed;inset:0 auto 0 0;overflow:auto;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 24px}.logo{width:42px;height:42px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;font-size:23px;box-shadow:0 5px 12px #f5c84c55}
+.brand strong{display:block;font-size:17px;letter-spacing:.4px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{margin:12px 10px 7px;color:#a0a6b2;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;margin:3px 0;border-radius:11px;background:transparent;color:#697386;text-align:left;font-weight:600}
+.nav button:hover,.nav button.active{background:var(--yellow-soft);color:#735b0a}.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidebar-foot{margin:25px 7px 8px;padding:14px;background:#f8f6ff;border-radius:14px;color:#6f668b;font-size:12px}
+main{margin-left:250px;width:calc(100% - 250px);padding:25px 30px 50px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}.crumb{color:var(--muted);font-size:12px}.topright{display:flex;align-items:center;gap:12px}.pill{background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:#697386;font-size:12px}.avatar{width:37px;height:37px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font-weight:800;color:#6753a4}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 8px}.subtitle{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow)}
+.stat{display:flex;justify-content:space-between;align-items:flex-start}.stat .num{font-size:27px;font-weight:800;margin-top:8px}.stat small{color:var(--muted)}.bubble{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;font-size:18px}
+.two{grid-template-columns:1.35fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.welcome{background:linear-gradient(110deg,#fff4c9,#fff 68%);display:flex;align-items:center;justify-content:space-between;gap:15px;padding:23px 25px}.welcome p{color:#81744c;margin:5px 0 0}.welcome .sun{font-size:55px}
+.btn{padding:9px 14px;border-radius:10px;background:var(--yellow);color:#5f4b08;font-weight:750}.btn:hover{filter:brightness(.97)}.btn.secondary{background:#f1f3f8;color:#566071}.btn.outline{background:#fff;border:1px solid #e5e8ef;color:#566071}.btn.danger{background:#fff0f0;color:#b64c4c}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:12px}.list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.list-item:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+.page{display:none}.page.active{display:block}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:15px 0;flex-wrap:wrap}
+input,select,textarea{border:1px solid #e5e8ef;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#e5c34e;box-shadow:0 0 0 3px #f5c84c22}
+.search{min-width:210px}table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{font-size:11px;color:#8992a2;text-transform:uppercase;letter-spacing:.5px;background:#fbfcfe}td .actions{flex-wrap:nowrap}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#f1f3f8}.badge.good{background:#e5f6ec;color:#3b8a5b}.badge.warn{background:#fff4d7;color:#98751b}.badge.pink{background:#fdeaf1;color:#a34e71}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:700;color:#697386}.field.full{grid-column:1/-1}
+.modal-back{display:none;position:fixed;inset:0;background:#1e293b66;z-index:20;align-items:center;justify-content:center;padding:18px}.modal-back.show{display:flex}.modal{background:#fff;border-radius:18px;padding:22px;width:min(500px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 70px #17203344}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.close{background:#f1f3f8;border-radius:9px;width:30px;height:30px}
+.notice{padding:12px 14px;background:#fff8df;border:1px solid #f6e8b6;border-radius:12px;color:#79652b;font-size:12px;margin:12px 0}
+.profile-box{display:flex;align-items:center;gap:15px}.big-avatar{width:60px;height:60px;border-radius:18px;background:var(--pink);display:grid;place-items:center;font-size:25px}
+.mobile-menu{display:none}
+@media(max-width:950px){.sidebar{width:215px}main{margin-left:215px;width:calc(100% - 215px);padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s;width:260px;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}main{margin:0;width:100%;padding:17px}.mobile-menu{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}.topbar{margin-bottom:18px}.stats{gap:9px}.card{padding:14px}.stat .num{font-size:22px}.welcome{padding:17px}.welcome .sun{font-size:38px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">✦</div><div><strong>REKA TEACHER</strong><small>Ruang kerja guru</small></div></div>
+ <div class="nav-label">MENU UTAMA</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="dashboard"><span class="ico">⌂</span>Beranda</button>
+  <button data-page="profile"><span class="ico">◉</span>Profil Guru</button>
+  <button data-page="classes"><span class="ico">▦</span>Kelas & Siswa</button>
+  <button data-page="attendance"><span class="ico">✓</span>Absensi</button>
+  <button data-page="grades"><span class="ico">▤</span>Pengolahan Nilai</button>
+  <button data-page="journal"><span class="ico">📖</span>Jurnal Mengajar</button>
+  <button data-page="incidents"><span class="ico">📝</span>Catatan Kejadian</button>
+  <button data-page="counseling"><span class="ico">🤝</span>Catatan Konseling</button>
+  <button data-page="calendar"><span class="ico">▣</span>Kalender Akademik</button>
+  <div class="nav-label">PERANGKAT PEMBELAJARAN</div>
+  <button data-page="library"><span class="ico">▧</span>Pustaka Kurikulum</button>
+  <button data-page="generator"><span class="ico">✎</span>Modul Ajar & LKPD</button>
+  <button data-page="assessment"><span class="ico">◇</span>Asesmen</button>
+  <button data-page="media"><span class="ico">▶</span>Media Pembelajaran</button>
+  <button data-page="workspace"><span class="ico">▣</span>Ruang Kerja</button>
+ </nav>
+ <div class="sidebar-foot"><b>✨ Ruang guru yang lebih praktis</b><br>Atur kelas, catat kehadiran, dan kelola pembelajaran dalam satu tempat.</div>
+</aside>
+<main>
+ <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><span class="crumb">REKA TEACHER / <b id="crumb">Beranda</b></span></div><div class="topright"><span class="pill" id="todayPill"></span><div class="avatar" id="topInitial">G</div></div></div>
+
+ <section class="page active" id="page-dashboard">
+  <div class="card welcome"><div><span class="badge warn">SELAMAT DATANG</span><h1 style="margin-top:10px">Halo, <span id="welcomeName">Guru Hebat</span>! 👋</h1><p>Siap membuat pembelajaran hari ini lebih bermakna?</p></div><div class="sun">🌻</div></div>
+  <div class="grid stats">
+   <div class="card stat"><div><small>Total Kelas</small><div class="num" id="statClasses">0</div><small>Kelas yang dikelola</small></div><div class="bubble" style="background:var(--blue)">🏫</div></div>
+   <div class="card stat"><div><small>Total Siswa</small><div class="num" id="statStudents">0</div><small>Seluruh siswa</small></div><div class="bubble" style="background:var(--pink)">👧</div></div>
+   <div class="card stat"><div><small>Catatan Absensi</small><div class="num" id="statAttendance">0</div><small>Data tersimpan</small></div><div class="bubble" style="background:var(--mint)">📋</div></div>
+   <div class="card stat"><div><small>Nilai Tersimpan</small><div class="num" id="statGrades">0</div><small>Entri penilaian</small></div><div class="bubble" style="background:var(--lav)">⭐</div></div>
+  </div>
+  <div class="grid two"><div class="card"><div class="row"><h2>Aktivitas cepat</h2><span class="tiny">Akses fitur utama</span></div><div class="grid three">
+   <button class="card" style="background:#fff9e6;text-align:left" onclick="showPage('classes')">🏫<br><b>Kelola kelas</b><div class="tiny">Tambah kelas & siswa</div></button>
+   <button class="card" style="background:#eff8ff;text-align:left" onclick="showPage('attendance')">✓<br><b>Isi absensi</b><div class="tiny">Catat kehadiran</div></button>
+   <button class="card" style="background:#f4efff;text-align:left" onclick="showPage('grades')">⭐<br><b>Input nilai</b><div class="tiny">Kelola hasil belajar</div></button>
+  </div></div>
+  <div class="card"><h2>Ringkasan ruang kerja</h2><div class="list"><div class="list-item"><span>📚 Pustaka kurikulum</span><span class="badge good">Siap dijelajahi</span></div><div class="list-item"><span>📝 Modul ajar & LKPD</span><span class="badge warn">Area prototipe</span></div><div class="list-item"><span>🔐 Privasi data</span><span class="badge good">Lokal di perangkat</span></div></div><p class="tiny">Data prototipe disimpan di browser perangkat ini.</p></div></div>
+ </section>
+
+ <section class="page" id="page-profile"><h1>Profil Guru</h1><p class="subtitle">Kelola informasi profil dan identitas ruang kerja.</p>
+  <div class="card" style="max-width:700px"><div class="profile-box"><div class="big-avatar">👩‍🏫</div><div><h2 id="profileDisplay" style="margin:0">Guru Hebat</h2><span class="muted">Profil pemilik ruang kerja</span></div></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+  <div class="form-grid"><div class="field full"><label>Nama lengkap</label><input id="profileName" placeholder="Nama guru"></div><div class="field"><label>Sekolah</label><input id="profileSchool" placeholder="Nama sekolah"></div><div class="field"><label>NIP (opsional)</label><input id="profileNip" placeholder="Nomor induk pegawai"></div><div class="field"><label>Email (opsional)</label><input id="profileEmail" type="email" placeholder="Alamat email"></div><div class="field"><label>Peran</label><input value="Guru" disabled></div></div><div class="actions" style="margin-top:16px"><button class="btn" onclick="saveProfile()">Simpan profil</button></div></div>
+ </section>
+
+ <section class="page" id="page-classes"><h1>Kelas & Siswa</h1><p class="subtitle">Buat kelas dan kelola daftar siswa dengan mudah.</p>
+  <div class="toolbar"><input class="search" id="classSearch" placeholder="Cari kelas..." oninput="renderClasses()"><div class="actions"><button class="btn outline" onclick="downloadStudentTemplate()">⇩ Template CSV</button><button class="btn outline" onclick="openImportModal()">⇧ Import siswa massal</button><button class="btn" onclick="openClassModal()">＋ Tambah kelas</button></div></div>
+  <div class="notice">Kini tersedia penambahan siswa satu per satu maupun import massal dari file Excel (.xlsx) dan CSV. Pastikan file berisi kolom <b>Nama Siswa</b> dan <b>NIS</b> (opsional).</div>
+  <div id="classList" class="grid two"></div>
+ </section>
+
+ <section class="page" id="page-attendance"><h1>Absensi</h1><p class="subtitle">Catat kehadiran siswa berdasarkan kelas dan tanggal.</p>
+  <div class="card"><div class="toolbar"><div class="actions"><select id="attClass" onchange="renderAttendance()"></select><input type="date" id="attDate" onchange="renderAttendance()"></div><div class="actions"><button class="btn secondary" onclick="markAllPresent()">Tandai semua hadir</button><button class="btn" onclick="saveAttendance()">Simpan absensi</button></div></div><div id="holidayNotice"></div><div id="attendanceTable"></div></div>
+  <div class="toolbar"><h2 style="margin:0">Riwayat absensi</h2><button class="btn outline" onclick="downloadAttendance()">Unduh rekap CSV</button></div><div class="card" id="attendanceHistory"></div>
+ </section>
+
+ <section class="page" id="page-grades"><h1>Pengolahan Nilai</h1><p class="subtitle">Masukkan nilai dan unduh rekap penilaian siswa.</p>
+  <div class="card"><div class="toolbar"><div class="actions"><select id="gradeClass" onchange="renderGrades()"></select><select id="gradeSubject" onchange="renderGrades()"><option>IPAS</option><option>Bahasa Indonesia</option><option>Matematika</option><option>Pendidikan Pancasila</option><option>Seni Rupa</option><option>PJOK</option><option>Bahasa Inggris</option><option>Lainnya</option></select><select id="gradeTerm"><option>Semester 1</option><option>Semester 2</option></select></div><button class="btn" onclick="saveGrades()">Simpan nilai</button></div><div id="gradeTable"></div></div>
+  <div class="toolbar"><h2 style="margin:0">Rekap nilai</h2><button class="btn outline" onclick="downloadGrades()">Unduh rekap CSV</button></div><div class="card" id="gradeHistory"></div>
+ </section>
+
+
+ <section class="page" id="page-journal">
+  <h1>Jurnal Mengajar</h1><p class="subtitle">Dokumentasikan pelaksanaan pembelajaran setiap hari.</p>
+  <div class="card"><h2>＋ Tambah jurnal mengajar</h2>
+   <div class="form-grid">
+    <div class="field"><label>Tanggal</label><input id="journalDate" type="date"></div>
+    <div class="field"><label>Kelas</label><select id="journalClass"></select></div>
+    <div class="field"><label>Mata pelajaran</label><input id="journalSubject" placeholder="Contoh: IPAS"></div>
+    <div class="field"><label>Materi / topik</label><input id="journalTopic" placeholder="Materi yang diajarkan"></div>
+    <div class="field full"><label>Tujuan pembelajaran</label><textarea id="journalGoal" rows="2"></textarea></div>
+    <div class="field full"><label>Ringkasan kegiatan pembelajaran</label><textarea id="journalActivity" rows="3" placeholder="Kegiatan pembuka, inti, dan penutup"></textarea></div>
+    <div class="field full"><label>Refleksi / tindak lanjut</label><textarea id="journalReflection" rows="2"></textarea></div>
+   </div><div class="actions" style="margin-top:14px"><button class="btn" onclick="saveJournal()">Simpan jurnal</button><button class="btn outline" onclick="downloadJournals()">Unduh jurnal CSV</button></div>
+  </div>
+  <div class="toolbar"><h2 style="margin:0">Riwayat jurnal</h2><input id="journalSearch" class="search" placeholder="Cari kelas, mapel, atau materi" oninput="renderJournals()"></div><div class="card" id="journalList"></div>
+ </section>
+ <section class="page" id="page-incidents">
+  <h1>Catatan Kejadian Sehari-hari</h1><p class="subtitle">Catat kejadian penting di lingkungan kelas atau sekolah secara faktual.</p>
+  <div class="card"><h2>＋ Tambah catatan kejadian</h2><div class="form-grid">
+   <div class="field"><label>Tanggal</label><input id="incidentDate" type="date"></div>
+   <div class="field"><label>Kelas</label><select id="incidentClass" onchange="fillStudentOptions('incidentClass','incidentStudent')"></select></div>
+   <div class="field"><label>Siswa terkait (opsional)</label><select id="incidentStudent"><option value="">Tidak terkait siswa tertentu</option></select></div>
+   <div class="field"><label>Kategori kejadian</label><select id="incidentCategory"><option>Perilaku positif</option><option>Interaksi sosial</option><option>Kedisiplinan</option><option>Keselamatan</option><option>Konflik</option><option>Lainnya</option></select></div>
+   <div class="field full"><label>Catatan kejadian</label><textarea id="incidentDetail" rows="3" placeholder="Tuliskan situasi dan kejadian secara objektif"></textarea></div>
+   <div class="field full"><label>Tindakan / tindak lanjut</label><textarea id="incidentFollowup" rows="2"></textarea></div>
+  </div><div class="actions" style="margin-top:14px"><button class="btn" onclick="saveIncident()">Simpan catatan</button><button class="btn outline" onclick="downloadIncidents()">Unduh catatan CSV</button></div></div>
+  <div class="toolbar"><h2 style="margin:0">Riwayat kejadian</h2><input id="incidentSearch" class="search" placeholder="Cari catatan" oninput="renderIncidents()"></div><div class="card" id="incidentList"></div>
+ </section>
+ <section class="page" id="page-counseling">
+  <h1>Catatan Konseling</h1><p class="subtitle">Ruang dokumentasi pendampingan dan tindak lanjut siswa.</p>
+  <div class="notice">🔒 Catatan konseling bersifat sangat rahasia. Prototipe ini hanya menyimpan data di browser dan belum memiliki login, enkripsi, atau pembatasan akses. Gunakan data contoh saja, bukan informasi pribadi siswa sungguhan.</div>
+  <div class="card"><h2>＋ Tambah catatan konseling</h2><div class="form-grid">
+   <div class="field"><label>Tanggal</label><input id="counselDate" type="date"></div>
+   <div class="field"><label>Kelas</label><select id="counselClass" onchange="fillStudentOptions('counselClass','counselStudent')"></select></div>
+   <div class="field"><label>Siswa</label><select id="counselStudent"><option value="">Pilih siswa</option></select></div>
+   <div class="field"><label>Jenis pendampingan</label><select id="counselType"><option>Pendampingan belajar</option><option>Sosial dan pertemanan</option><option>Kedisiplinan</option><option>Emosional</option><option>Lainnya</option></select></div>
+   <div class="field full"><label>Ringkasan kebutuhan / topik</label><textarea id="counselTopic" rows="2" placeholder="Tuliskan ringkasan seperlunya"></textarea></div>
+   <div class="field full"><label>Langkah pendampingan</label><textarea id="counselAction" rows="3"></textarea></div>
+   <div class="field full"><label>Rencana tindak lanjut</label><textarea id="counselNext" rows="2"></textarea></div>
+  </div><div class="actions" style="margin-top:14px"><button class="btn" onclick="saveCounseling()">Simpan catatan</button><button class="btn outline" onclick="downloadCounseling()">Unduh catatan CSV</button></div></div>
+  <div class="toolbar"><h2 style="margin:0">Riwayat konseling</h2><input id="counselSearch" class="search" placeholder="Cari nama siswa atau kelas" oninput="renderCounseling()"></div><div class="card" id="counselList"></div>
+ </section>
+
+ <section class="page" id="page-calendar"><h1>Kalender Akademik</h1><p class="subtitle">Catat agenda sekolah, kegiatan, dan hari libur.</p>
+  <div class="card"><div class="toolbar"><div class="actions"><input id="eventDate" type="date"><input id="eventName" placeholder="Nama kegiatan / hari libur"></div><button class="btn" onclick="addEvent()">＋ Tambah agenda</button></div><div class="notice">Hari libur yang ditambahkan di sini akan ditandai LIBUR pada absensi tanggal tersebut. Kalender ini belum tersambung ke kalender resmi nasional.</div><div id="eventList"></div></div>
+ </section>
+
+ <section class="page" id="page-library"><h1>Pustaka Kurikulum</h1><p class="subtitle">Ruang referensi kurikulum dari PAUD hingga SMA/SMK.</p>
+  <div class="grid three">
+   <div class="card" style="background:#fff8e5"><h2>🌱 PAUD</h2><p class="muted">Fase Fondasi</p><span class="badge warn">Referensi awal</span></div>
+   <div class="card" style="background:#edf6ff"><h2>📘 SD</h2><p class="muted">Kelas 1–6 · Fase A, B, C</p><span class="badge warn">Referensi awal</span></div>
+   <div class="card" style="background:#f1f9f4"><h2>📗 SMP</h2><p class="muted">Kelas 7–9 · Fase D</p><span class="badge warn">Referensi awal</span></div>
+   <div class="card" style="background:#f8efff"><h2>📙 SMA</h2><p class="muted">Kelas 10–12 · Fase E & F</p><span class="badge warn">Referensi awal</span></div>
+   <div class="card" style="background:#fff0f4"><h2>🛠️ SMK</h2><p class="muted">Kelas 10–12 · Fase E & F</p><span class="badge warn">Referensi awal</span></div>
+  </div><div class="notice">Konten CP, ATP, dan materi resmi perlu diisi serta diverifikasi berdasarkan dokumen kurikulum yang berlaku. Bagian ini masih berupa kerangka pustaka, belum menjadi sumber kurikulum lengkap.</div>
+ </section>
+
+ <section class="page" id="page-generator"><h1>Modul Ajar & LKPD</h1><p class="subtitle">Area kerja untuk merancang perangkat pembelajaran.</p><div class="grid two"><div class="card"><h2>📝 Generator Modul Ajar</h2><p class="muted">Rancang identitas, tujuan pembelajaran, langkah kegiatan, dan asesmen.</p><button class="btn" onclick="alert('Generator AI akan dihubungkan pada tahap berikutnya. Untuk sekarang, fitur ini menjadi rancangan antarmuka.')">Buka generator</button></div><div class="card"><h2>📄 Generator LKPD</h2><p class="muted">Rancang aktivitas, petunjuk kerja, pertanyaan, dan refleksi siswa.</p><button class="btn" onclick="alert('Generator LKPD akan dikembangkan pada tahap berikutnya.')">Buka generator</button></div></div><div class="notice">Fitur generator belum menggunakan AI atau API. Tidak ada biaya API pada prototipe ini.</div></section>
+ <section class="page" id="page-assessment"><h1>Asesmen</h1><p class="subtitle">Ruang rancangan asesmen pembelajaran.</p><div class="grid three"><div class="card"><h2>◇ Diagnostik</h2><p class="muted">Pemetaan pengetahuan awal dan kebutuhan belajar.</p></div><div class="card"><h2>✎ Formatif</h2><p class="muted">Pemantauan proses dan umpan balik belajar.</p></div><div class="card"><h2>🏅 Sumatif</h2><p class="muted">Pengukuran capaian pembelajaran.</p></div></div><div class="notice">Pembuatan soal, rubrik, dan analisis hasil akan ditambahkan pada pengembangan berikutnya.</div></section>
+ <section class="page" id="page-media"><h1>Media Pembelajaran</h1><p class="subtitle">Tempat mengelola ide dan tautan media pembelajaran.</p><div class="card"><h2>Tambahkan tautan media</h2><div class="toolbar"><input id="mediaTitle" placeholder="Judul media"><input id="mediaUrl" placeholder="Tautan video / media"><button class="btn" onclick="addMedia()">Simpan tautan</button></div><div id="mediaList"></div></div></section>
+ <section class="page" id="page-workspace"><h1>Ruang Kerja</h1><p class="subtitle">Catatan dan daftar pekerjaan guru.</p><div class="card"><div class="toolbar"><input id="taskInput" placeholder="Tulis tugas atau pengingat..."><button class="btn" onclick="addTask()">＋ Tambah catatan</button></div><div id="taskList"></div></div></section>
+ <footer class="tiny" style="margin-top:28px;text-align:center">REKA TEACHER · Prototype 0.3 · Data tersimpan lokal di browser</footer>
+</main>
+</div>
+
+<div class="modal-back" id="classModal"><div class="modal"><div class="modal-head"><h2 id="classModalTitle">Tambah kelas</h2><button class="close" onclick="closeModal('classModal')">✕</button></div><div class="form-grid"><div class="field"><label>Nama kelas</label><input id="className" placeholder="Contoh: 4A"></div><div class="field"><label>Tingkat</label><select id="classLevel"><option>SD</option><option>PAUD</option><option>SMP</option><option>SMA</option><option>SMK</option></select></div><div class="field full"><label>Tahun ajaran</label><input id="classYear" value="2026/2027"></div></div><div class="actions" style="margin-top:17px"><button class="btn" onclick="saveClass()">Simpan kelas</button><button class="btn secondary" onclick="closeModal('classModal')">Batal</button></div></div></div>
+<div class="modal-back" id="studentModal"><div class="modal"><div class="modal-head"><h2 id="studentModalTitle">Tambah siswa</h2><button class="close" onclick="closeModal('studentModal')">✕</button></div><div class="field"><label>Nama lengkap siswa</label><input id="studentName" placeholder="Nama siswa"></div><div class="field" style="margin-top:12px"><label>NIS (opsional)</label><input id="studentNis" placeholder="Nomor induk siswa"></div><div class="actions" style="margin-top:17px"><button class="btn" onclick="saveStudent()">Simpan siswa</button><button class="btn secondary" onclick="closeModal('studentModal')">Batal</button></div></div></div>
+<div class="modal-back" id="importModal"><div class="modal"><div class="modal-head"><h2>Import siswa massal</h2><button class="close" onclick="closeModal('importModal')">✕</button></div>
+ <p class="muted">Pilih kelas tujuan, lalu unggah file Excel (.xlsx) atau CSV. Baris pertama harus berisi judul kolom <b>Nama Siswa</b> dan <b>NIS</b> (opsional).</p>
+ <div class="field"><label>Kelas tujuan</label><select id="importClass"></select></div>
+ <div class="field" style="margin-top:12px"><label>File data siswa</label><input id="importFile" type="file" accept=".xlsx,.csv,text/csv" onchange="previewImportFile(event)"></div>
+ <div id="importPreview" style="margin-top:12px"></div>
+ <div class="actions" style="margin-top:17px"><button class="btn" id="confirmImportBtn" onclick="confirmImport()" disabled>Import siswa</button><button class="btn secondary" onclick="closeModal('importModal')">Batal</button></div>
+ <p class="tiny" style="margin-top:12px">Nama yang sudah ada dalam kelas yang sama akan dilewati agar tidak terduplikasi.</p>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('reka_'+k))??d}catch{return d}};
+const store=(k,v)=>localStorage.setItem('reka_'+k,JSON.stringify(v));
+let data={profile:load('profile',{name:'Guru Hebat',school:'',nip:'',email:''}),classes:load('classes',[]),attendance:load('attendance',[]),grades:load('grades',[]),events:load('events',[]),media:load('media',[]),tasks:load('tasks',[]),journals:load('journals',[]),incidents:load('incidents',[]),counseling:load('counseling',[])};
+let editingClass=null,activeClass=null,editingStudent=null;
+const today=new Date().toISOString().slice(0,10);
+$('todayPill').textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+name).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('crumb').textContent=document.querySelector(`[data-page="${name}"]`).textContent.trim();$('sidebar').classList.remove('open');refreshPage(name)}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function refreshPage(n){if(n==='dashboard')renderDashboard();if(n==='profile')renderProfile();if(n==='classes')renderClasses();if(n==='attendance'){fillClassSelect('attClass');$('attDate').value ||= today;renderAttendance();renderAttendanceHistory()}if(n==='grades'){fillClassSelect('gradeClass');renderGrades();renderGradeHistory()}if(n==='calendar')renderEvents();if(n==='media')renderMedia();if(n==='workspace')renderTasks();if(n==='journal'){fillClassSelect('journalClass');$('journalDate').value ||= today;renderJournals()}if(n==='incidents'){fillClassSelect('incidentClass');$('incidentDate').value ||= today;fillStudentOptions('incidentClass','incidentStudent');renderIncidents()}if(n==='counseling'){fillClassSelect('counselClass');$('counselDate').value ||= today;fillStudentOptions('counselClass','counselStudent');renderCounseling()}}
+function saveAll(){Object.keys(data).forEach(k=>store(k,data[k]));renderDashboard()}
+function renderDashboard(){$('welcomeName').textContent=data.profile.name||'Guru Hebat';$('topInitial').textContent=(data.profile.name||'G').trim().charAt(0).toUpperCase();$('statClasses').textContent=data.classes.length;$('statStudents').textContent=data.classes.reduce((s,c)=>s+c.students.length,0);$('statAttendance').textContent=data.attendance.length;$('statGrades').textContent=data.grades.length}
+function renderProfile(){$('profileName').value=data.profile.name||'';$('profileSchool').value=data.profile.school||'';$('profileNip').value=data.profile.nip||'';$('profileEmail').value=data.profile.email||'';$('profileDisplay').textContent=data.profile.name||'Guru Hebat'}
+function saveProfile(){data.profile={name:$('profileName').value.trim()||'Guru Hebat',school:$('profileSchool').value.trim(),nip:$('profileNip').value.trim(),email:$('profileEmail').value.trim()};saveAll();renderProfile();alert('Profil berhasil disimpan.')}
+function openClassModal(id=null){editingClass=id;let c=data.classes.find(x=>x.id===id);$('classModalTitle').textContent=c?'Edit kelas':'Tambah kelas';$('className').value=c?.name||'';$('classLevel').value=c?.level||'SD';$('classYear').value=c?.year||'2026/2027';$('classModal').classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+function saveClass(){let name=$('className').value.trim();if(!name)return alert('Nama kelas perlu diisi.');if(editingClass){let c=data.classes.find(x=>x.id===editingClass);Object.assign(c,{name,level:$('classLevel').value,year:$('classYear').value})}else data.classes.push({id:Date.now().toString(),name,level:$('classLevel').value,year:$('classYear').value,students:[]});saveAll();closeModal('classModal');renderClasses()}
+function renderClasses(){let q=($('classSearch')?.value||'').toLowerCase();let list=data.classes.filter(c=>c.name.toLowerCase().includes(q));$('classList').innerHTML=list.length?list.map(c=>`<div class="card"><div class="row"><div><span class="badge">${esc(c.level)}</span><h2 style="margin:9px 0 2px">${esc(c.name)}</h2><span class="tiny">${esc(c.year)} · ${c.students.length} siswa</span></div><div class="bubble" style="background:var(--blue)">🏫</div></div><div class="actions" style="margin-top:17px"><button class="btn small" onclick="openStudentModal('${c.id}')">＋ Siswa</button><button class="btn outline small" onclick="openImportModal('${c.id}')">⇧ Import massal</button><button class="btn outline small" onclick="viewStudents('${c.id}')">Daftar siswa</button><button class="btn outline small" onclick="openClassModal('${c.id}')">Edit</button><button class="btn danger small" onclick="deleteClass('${c.id}')">Hapus</button></div><div id="students-${c.id}" style="margin-top:10px"></div></div>`).join(''):'<div class="card empty">Belum ada kelas. Klik “Tambah kelas” untuk memulai.</div>'}
+function deleteClass(id){let c=data.classes.find(x=>x.id===id);if(confirm(`Hapus kelas ${c.name} beserta daftar siswanya?`)){data.classes=data.classes.filter(x=>x.id!==id);saveAll();renderClasses()}}
+function openStudentModal(classId,studentId=null){activeClass=classId;editingStudent=studentId;let s=data.classes.find(c=>c.id===classId).students.find(s=>s.id===studentId);$('studentModalTitle').textContent=s?'Edit siswa':'Tambah siswa';$('studentName').value=s?.name||'';$('studentNis').value=s?.nis||'';$('studentModal').classList.add('show')}
+function saveStudent(){let name=$('studentName').value.trim();if(!name)return alert('Nama siswa perlu diisi.');let c=data.classes.find(x=>x.id===activeClass);if(editingStudent){let s=c.students.find(x=>x.id===editingStudent);Object.assign(s,{name,nis:$('studentNis').value.trim()})}else c.students.push({id:Date.now().toString(),name,nis:$('studentNis').value.trim()});saveAll();closeModal('studentModal');renderClasses()}
+function viewStudents(id){let c=data.classes.find(x=>x.id===id),box=$('students-'+id);box.innerHTML=c.students.length?`<div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>NIS</th><th>Aksi</th></tr></thead><tbody>${c.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.nis||'-')}</td><td><div class="actions"><button class="btn outline small" onclick="openStudentModal('${id}','${s.id}')">Edit</button><button class="btn danger small" onclick="deleteStudent('${id}','${s.id}')">Hapus</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada siswa di kelas ini.</div>'}
+function deleteStudent(cid,sid){if(confirm('Hapus data siswa ini?')){let c=data.classes.find(x=>x.id===cid);c.students=c.students.filter(s=>s.id!==sid);saveAll();renderClasses();viewStudents(cid)}}
+function fillClassSelect(id){let el=$(id),old=el.value;el.innerHTML=data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')||'<option value="">Belum ada kelas</option>';if(data.classes.some(c=>c.id===old))el.value=old}
+function isHoliday(date){return data.events.find(e=>e.date===date&&e.holiday)}
+function renderAttendance(){let cid=$('attClass').value,date=$('attDate').value,c=data.classes.find(x=>x.id===cid),holiday=isHoliday(date);$('holidayNotice').innerHTML=holiday?`<div class="notice">📅 ${esc(holiday.name)} — tanggal ini ditandai sebagai <b>LIBUR</b>. Absensi siswa tidak perlu diisi.</div>`:'';if(!c){$('attendanceTable').innerHTML='<div class="empty">Tambahkan kelas dan siswa terlebih dahulu.</div>';return}if(holiday){$('attendanceTable').innerHTML='<div class="empty">Hari libur. Tidak ada absensi yang perlu diisi.</div>';return}let old=data.attendance.find(a=>a.classId===cid&&a.date===date);$('attendanceTable').innerHTML=c.students.length?`<div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Status kehadiran</th></tr></thead><tbody>${c.students.map(s=>{let v=old?.records.find(r=>r.studentId===s.id)?.status||'Hadir';return `<tr><td>${esc(s.name)}</td><td><select class="att-status" data-sid="${s.id}"><option ${v==='Hadir'?'selected':''}>Hadir</option><option ${v==='Sakit'?'selected':''}>Sakit</option><option ${v==='Izin'?'selected':''}>Izin</option><option ${v==='Alpa'?'selected':''}>Alpa</option></select></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada siswa dalam kelas ini.</div>'}
+function markAllPresent(){document.querySelectorAll('.att-status').forEach(s=>s.value='Hadir')}
+function saveAttendance(){let cid=$('attClass').value,date=$('attDate').value,c=data.classes.find(x=>x.id===cid);if(!c||!date)return alert('Pilih kelas dan tanggal.');if(isHoliday(date))return alert('Tanggal ini merupakan hari libur.');let records=[...document.querySelectorAll('.att-status')].map(el=>({studentId:el.dataset.sid,status:el.value}));let existing=data.attendance.find(a=>a.classId===cid&&a.date===date);if(existing)existing.records=records;else data.attendance.push({classId:cid,date,records});saveAll();renderAttendanceHistory();alert('Absensi tersimpan.')}
+function renderAttendanceHistory(){$('attendanceHistory').innerHTML=data.attendance.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th></tr></thead><tbody>${[...data.attendance].sort((a,b)=>b.date.localeCompare(a.date)).map(a=>{let c=data.classes.find(x=>x.id===a.classId),count=s=>a.records.filter(r=>r.status===s).length;return `<tr><td>${a.date}</td><td>${esc(c?.name||'Kelas dihapus')}</td><td>${count('Hadir')}</td><td>${count('Sakit')}</td><td>${count('Izin')}</td><td>${count('Alpa')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada riwayat absensi.</div>'}
+function renderGrades(){let cid=$('gradeClass').value,c=data.classes.find(x=>x.id===cid);if(!c){$('gradeTable').innerHTML='<div class="empty">Tambahkan kelas dan siswa terlebih dahulu.</div>';return}let subject=$('gradeSubject').value,term=$('gradeTerm').value;$('gradeTable').innerHTML=c.students.length?`<div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Nilai (0–100)</th></tr></thead><tbody>${c.students.map(s=>{let g=data.grades.find(g=>g.classId===cid&&g.studentId===s.id&&g.subject===subject&&g.term===term);return `<tr><td>${esc(s.name)}</td><td><input class="grade-input" data-sid="${s.id}" type="number" min="0" max="100" value="${g?.score??''}" placeholder="Nilai"></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada siswa dalam kelas ini.</div>'}
+function saveGrades(){let cid=$('gradeClass').value,subject=$('gradeSubject').value,term=$('gradeTerm').value;if(!cid)return alert('Pilih kelas terlebih dahulu.');document.querySelectorAll('.grade-input').forEach(el=>{if(el.value==='')return;let score=Number(el.value);if(score<0||score>100)return;let old=data.grades.find(g=>g.classId===cid&&g.studentId===el.dataset.sid&&g.subject===subject&&g.term===term);if(old)old.score=score;else data.grades.push({classId:cid,studentId:el.dataset.sid,subject,term,score})});saveAll();renderGradeHistory();alert('Nilai tersimpan.')}
+function renderGradeHistory(){$('gradeHistory').innerHTML=data.grades.length?`<div class="table-wrap"><table><thead><tr><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Nilai</th></tr></thead><tbody>${data.grades.map(g=>{let c=data.classes.find(x=>x.id===g.classId),s=c?.students.find(x=>x.id===g.studentId);return `<tr><td>${esc(s?.name||'Siswa dihapus')}</td><td>${esc(c?.name||'-')}</td><td>${esc(g.subject)}</td><td>${esc(g.term)}</td><td><b>${g.score}</b></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada nilai tersimpan.</div>'}
+function csvDownload(filename,rows){let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+function downloadAttendance(){let rows=[['Tanggal','Kelas','Nama siswa','Status']];data.attendance.forEach(a=>{let c=data.classes.find(x=>x.id===a.classId);a.records.forEach(r=>rows.push([a.date,c?.name||'',c?.students.find(s=>s.id===r.studentId)?.name||'',r.status]))});csvDownload('rekap-absensi-reka-teacher.csv',rows)}
+function downloadGrades(){let rows=[['Nama siswa','Kelas','Mata pelajaran','Semester','Nilai']];data.grades.forEach(g=>{let c=data.classes.find(x=>x.id===g.classId);rows.push([c?.students.find(s=>s.id===g.studentId)?.name||'',c?.name||'',g.subject,g.term,g.score])});csvDownload('rekap-nilai-reka-teacher.csv',rows)}
+function addEvent(){let date=$('eventDate').value,name=$('eventName').value.trim();if(!date||!name)return alert('Isi tanggal dan nama agenda.');data.events.push({id:Date.now().toString(),date,name,holiday:confirm('Apakah agenda ini merupakan HARI LIBUR?')});saveAll();$('eventName').value='';renderEvents()}
+function renderEvents(){$('eventList').innerHTML=data.events.length?`<div class="list">${[...data.events].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="list-item"><div><b>${esc(e.name)}</b><div class="tiny">${e.date} · ${e.holiday?'Hari libur':'Agenda kegiatan'}</div></div><div class="actions"><span class="badge ${e.holiday?'pink':'good'}">${e.holiday?'LIBUR':'AGENDA'}</span><button class="btn danger small" onclick="deleteEvent('${e.id}')">Hapus</button></div></div>`).join('')}</div>`:'<div class="empty">Belum ada agenda.</div>'}
+function deleteEvent(id){data.events=data.events.filter(e=>e.id!==id);saveAll();renderEvents()}
+function addMedia(){let title=$('mediaTitle').value.trim(),url=$('mediaUrl').value.trim();if(!title||!url)return alert('Isi judul dan tautan.');data.media.push({title,url});saveAll();$('mediaTitle').value='';$('mediaUrl').value='';renderMedia()}
+function renderMedia(){$('mediaList').innerHTML=data.media.length?data.media.map((m,i)=>`<div class="list-item"><div><b>${esc(m.title)}</b><div class="tiny">${esc(m.url)}</div></div><button class="btn danger small" onclick="data.media.splice(${i},1);saveAll();renderMedia()">Hapus</button></div>`).join(''):'<div class="empty">Belum ada media yang disimpan.</div>'}
+function addTask(){let t=$('taskInput').value.trim();if(!t)return;data.tasks.push({id:Date.now().toString(),text:t,done:false});saveAll();$('taskInput').value='';renderTasks()}
+function renderTasks(){$('taskList').innerHTML=data.tasks.length?data.tasks.map(t=>`<div class="list-item"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><span style="${t.done?'text-decoration:line-through;color:#9aa1ad':''}">${esc(t.text)}</span></label><button class="btn danger small" onclick="deleteTask('${t.id}')">Hapus</button></div>`).join(''):'<div class="empty">Belum ada catatan pekerjaan.</div>'}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;saveAll();renderTasks()}
+function deleteTask(id){data.tasks=data.tasks.filter(x=>x.id!==id);saveAll();renderTasks()}
+
+
+function fillStudentOptions(classSelectId,studentSelectId){
+ const c=data.classes.find(x=>x.id===$(classSelectId).value),sel=$(studentSelectId);
+ const first=studentSelectId==='incidentStudent'?'<option value="">Tidak terkait siswa tertentu</option>':'<option value="">Pilih siswa</option>';
+ sel.innerHTML=first+(c?.students||[]).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+}
+function saveJournal(){
+ const x={id:Date.now().toString(),date:$('journalDate').value,classId:$('journalClass').value,subject:$('journalSubject').value.trim(),topic:$('journalTopic').value.trim(),goal:$('journalGoal').value.trim(),activity:$('journalActivity').value.trim(),reflection:$('journalReflection').value.trim()};
+ if(!x.date||!x.classId||!x.subject||!x.topic)return alert('Lengkapi tanggal, kelas, mata pelajaran, dan materi.');
+ data.journals.push(x);saveAll();['journalSubject','journalTopic','journalGoal','journalActivity','journalReflection'].forEach(id=>$(id).value='');renderJournals();alert('Jurnal mengajar tersimpan.');
+}
+function renderJournals(){
+ const q=($('journalSearch').value||'').toLowerCase(),a=[...data.journals].filter(x=>[x.subject,x.topic,data.classes.find(c=>c.id===x.classId)?.name].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('journalList').innerHTML=a.length?a.map(x=>`<div class="list-item"><div><b>${esc(x.date)} · ${esc(data.classes.find(c=>c.id===x.classId)?.name||'Kelas dihapus')} — ${esc(x.subject)}</b><div class="tiny">${esc(x.topic)}</div><p>${esc(x.activity||'')}</p><div class="tiny">Tujuan: ${esc(x.goal||'-')} · Refleksi: ${esc(x.reflection||'-')}</div></div><button class="btn danger small" onclick="deleteRecord('journals','${x.id}','renderJournals')">Hapus</button></div>`).join(''):'<div class="empty">Belum ada jurnal mengajar.</div>';
+}
+function saveIncident(){
+ const x={id:Date.now().toString(),date:$('incidentDate').value,classId:$('incidentClass').value,studentId:$('incidentStudent').value,category:$('incidentCategory').value,detail:$('incidentDetail').value.trim(),followup:$('incidentFollowup').value.trim()};
+ if(!x.date||!x.classId||!x.detail)return alert('Lengkapi tanggal, kelas, dan catatan kejadian.');
+ data.incidents.push(x);saveAll();$('incidentDetail').value='';$('incidentFollowup').value='';renderIncidents();alert('Catatan kejadian tersimpan.');
+}
+function renderIncidents(){
+ const q=($('incidentSearch').value||'').toLowerCase(),a=[...data.incidents].filter(x=>{let c=data.classes.find(c=>c.id===x.classId),s=c?.students.find(s=>s.id===x.studentId);return [x.category,x.detail,x.followup,c?.name,s?.name].join(' ').toLowerCase().includes(q)}).sort((a,b)=>b.date.localeCompare(a.date));
+ $('incidentList').innerHTML=a.length?a.map(x=>{let c=data.classes.find(c=>c.id===x.classId),s=c?.students.find(s=>s.id===x.studentId);return `<div class="list-item"><div><b>${esc(x.date)} · ${esc(x.category)}</b><div class="tiny">${esc(c?.name||'Kelas dihapus')} ${s?'· '+esc(s.name):''}</div><p>${esc(x.detail)}</p><div class="tiny">Tindak lanjut: ${esc(x.followup||'-')}</div></div><button class="btn danger small" onclick="deleteRecord('incidents','${x.id}','renderIncidents')">Hapus</button></div>`}).join(''):'<div class="empty">Belum ada catatan kejadian.</div>';
+}
+function saveCounseling(){
+ const x={id:Date.now().toString(),date:$('counselDate').value,classId:$('counselClass').value,studentId:$('counselStudent').value,type:$('counselType').value,topic:$('counselTopic').value.trim(),action:$('counselAction').value.trim(),next:$('counselNext').value.trim()};
+ if(!x.date||!x.classId||!x.studentId||!x.topic)return alert('Lengkapi tanggal, kelas, siswa, dan ringkasan kebutuhan.');
+ data.counseling.push(x);saveAll();['counselTopic','counselAction','counselNext'].forEach(id=>$(id).value='');renderCounseling();alert('Catatan konseling tersimpan.');
+}
+function renderCounseling(){
+ const q=($('counselSearch').value||'').toLowerCase(),a=[...data.counseling].filter(x=>{let c=data.classes.find(c=>c.id===x.classId),s=c?.students.find(s=>s.id===x.studentId);return [x.type,c?.name,s?.name].join(' ').toLowerCase().includes(q)}).sort((a,b)=>b.date.localeCompare(a.date));
+ $('counselList').innerHTML=a.length?a.map(x=>{let c=data.classes.find(c=>c.id===x.classId),s=c?.students.find(s=>s.id===x.studentId);return `<div class="list-item"><div><b>${esc(x.date)} · ${esc(s?.name||'Siswa dihapus')}</b><div class="tiny">${esc(c?.name||'Kelas dihapus')} · ${esc(x.type)}</div><p>${esc(x.topic)}</p><div class="tiny">Pendampingan: ${esc(x.action||'-')}<br>Tindak lanjut: ${esc(x.next||'-')}</div></div><button class="btn danger small" onclick="deleteRecord('counseling','${x.id}','renderCounseling')">Hapus</button></div>`}).join(''):'<div class="empty">Belum ada catatan konseling.</div>';
+}
+function deleteRecord(key,id,renderer){if(confirm('Hapus catatan ini?')){data[key]=data[key].filter(x=>x.id!==id);saveAll();window[renderer]();}}
+function downloadJournals(){csvDownload('jurnal-mengajar-reka-teacher.csv',[['Tanggal','Kelas','Mata Pelajaran','Materi','Tujuan','Kegiatan','Refleksi'],...data.journals.map(x=>[x.date,data.classes.find(c=>c.id===x.classId)?.name||'',x.subject,x.topic,x.goal,x.activity,x.reflection])]);}
+function downloadIncidents(){csvDownload('catatan-kejadian-reka-teacher.csv',[['Tanggal','Kelas','Siswa','Kategori','Kejadian','Tindak Lanjut'],...data.incidents.map(x=>{let c=data.classes.find(c=>c.id===x.classId);return [x.date,c?.name||'',c?.students.find(s=>s.id===x.studentId)?.name||'',x.category,x.detail,x.followup]})]);}
+function downloadCounseling(){csvDownload('catatan-konseling-reka-teacher.csv',[['Tanggal','Kelas','Siswa','Jenis','Ringkasan','Pendampingan','Tindak Lanjut'],...data.counseling.map(x=>{let c=data.classes.find(c=>c.id===x.classId);return [x.date,c?.name||'',c?.students.find(s=>s.id===x.studentId)?.name||'',x.type,x.topic,x.action,x.next]})]);}
+
+let pendingImport=[];
+function downloadStudentTemplate(){
+ const rows=[['Nama Siswa','NIS'],['Contoh Nama Siswa','123456']];
+ const csv=rows.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='template-data-siswa-reka-teacher.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function openImportModal(classId=null){
+ if(!data.classes.length)return alert('Buat kelas terlebih dahulu.');
+ $('importClass').innerHTML=data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ if(classId)$('importClass').value=classId;
+ $('importFile').value='';$('importPreview').innerHTML='';$('confirmImportBtn').disabled=true;pendingImport=[];
+ $('importModal').classList.add('show');
+}
+function normalizeHeader(v){return String(v??'').toLowerCase().replace(/[\s_\-]/g,'').trim()}
+function previewImportFile(event){
+ const file=event.target.files[0];if(!file)return;
+ $('importPreview').innerHTML='<div class="tiny">Membaca file...</div>';
+ const isCsv=file.name.toLowerCase().endsWith('.csv');
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   let rows;
+   if(isCsv){
+    const text=e.target.result.replace(/^\ufeff/,'');
+    rows=parseCSV(text);
+   }else{
+    if(!window.XLSX)throw new Error('Pembaca Excel belum termuat. Periksa koneksi internet, atau gunakan file CSV.');
+    const wb=XLSX.read(e.target.result,{type:'array'});
+    rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+   }
+   if(!rows||rows.length<2)throw new Error('File belum berisi baris data siswa.');
+   const headers=rows[0].map(normalizeHeader);
+   const nameIndex=headers.findIndex(h=>['namasiswa','nama','namalengkap'].includes(h));
+   const nisIndex=headers.findIndex(h=>['nis','nomorinduksiswa'].includes(h));
+   if(nameIndex<0)throw new Error('Kolom Nama Siswa tidak ditemukan. Gunakan judul kolom “Nama Siswa”.');
+   pendingImport=rows.slice(1).map(r=>({name:String(r[nameIndex]??'').trim(),nis:nisIndex>=0?String(r[nisIndex]??'').trim():''})).filter(r=>r.name);
+   if(!pendingImport.length)throw new Error('Tidak ada nama siswa yang terbaca.');
+   const c=data.classes.find(x=>x.id===$('importClass').value);
+   const existing=new Set((c?.students||[]).map(s=>s.name.toLowerCase()));
+   const unique=pendingImport.filter(s=>!existing.has(s.name.toLowerCase()));
+   const duplicate=pendingImport.length-unique.length;
+   $('importPreview').innerHTML=`<div class="notice"><b>${pendingImport.length} baris terbaca.</b><br>${unique.length} siswa baru akan ditambahkan; ${duplicate} nama sudah ada dan akan dilewati.</div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>NIS</th></tr></thead><tbody>${pendingImport.slice(0,5).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.nis||'-')}</td></tr>`).join('')}${pendingImport.length>5?`<tr><td colspan="2" class="tiny">dan ${pendingImport.length-5} baris lainnya...</td></tr>`:''}</tbody></table></div>`;
+   $('confirmImportBtn').disabled=unique.length===0;
+  }catch(err){pendingImport=[];$('confirmImportBtn').disabled=true;$('importPreview').innerHTML=`<div class="notice" style="background:#fff0f0;color:#a44">${esc(err.message||'File tidak dapat dibaca.')}</div>`}
+ };
+ if(isCsv)reader.readAsText(file);else reader.readAsArrayBuffer(file);
+}
+function parseCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if((ch===','||ch===';'||ch==='\t')&&!quoted){row.push(cell);cell=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}
+  else cell+=ch;
+ }
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
+}
+function confirmImport(){
+ const cid=$('importClass').value,c=data.classes.find(x=>x.id===cid);if(!c)return;
+ const existing=new Set(c.students.map(s=>s.name.toLowerCase()));let added=0;
+ pendingImport.forEach(s=>{if(!existing.has(s.name.toLowerCase())){c.students.push({id:(Date.now()+Math.random()).toString(),name:s.name,nis:s.nis});existing.add(s.name.toLowerCase());added++}});
+ saveAll();closeModal('importModal');renderClasses();alert(`${added} siswa berhasil diimpor ke kelas ${c.name}.`);
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderDashboard();
+</script>
+</body>
+</html>
